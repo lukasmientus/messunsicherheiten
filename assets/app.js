@@ -559,10 +559,87 @@
     points.forEach(([x, y]) => {
       const xForLower = slope >= 0 ? x + ux : x - ux;
       const xForUpper = slope >= 0 ? x - ux : x + ux;
-      lower = Math.max(lower, y - uy - slope * xForLower);
-      upper = Math.min(upper, y + uy - slope * xForUpper);
+      lower = Math.max(
+        lower,
+        y - uy - slope * xForLower
+      );
+      upper = Math.min(
+        upper,
+        y + uy - slope * xForUpper
+      );
     });
-    return { feasible: lower <= upper + 1e-9, lower, upper };
+    return {
+      feasible: lower <= upper + 1e-9,
+      lower,
+      upper
+    };
+  }
+
+  function angleBisectorLine(line1, line2) {
+    const deltaSlope = line1.a - line2.a;
+    if (Math.abs(deltaSlope) < 1e-12) {
+      return {
+        vertical: false,
+        a: line1.a,
+        b: (line1.b + line2.b) / 2
+      };
+    }
+    const intersectionX =
+      (line2.b - line1.b) / deltaSlope;
+
+    const intersectionY =
+      line1.a * intersectionX + line1.b;
+
+    const length1 =
+      Math.hypot(1, line1.a);
+  
+    const length2 =
+      Math.hypot(1, line2.a);
+  
+    let d1x = 1 / length1;
+    let d1y = line1.a / length1;
+  
+    let d2x = 1 / length2;
+    let d2y = line2.a / length2;
+
+    const dot =
+      d1x * d2x +
+      d1y * d2y;
+  
+    if (dot < 0) {
+      d2x = -d2x;
+      d2y = -d2y;
+    }
+
+    let dx = d1x + d2x;
+    let dy = d1y + d2y;
+  
+    const bisectorLength =
+      Math.hypot(dx, dy);
+  
+    if (bisectorLength < 1e-12) {
+      return null;
+    }
+  
+    dx /= bisectorLength;
+    dy /= bisectorLength;
+    
+    if (Math.abs(dx) < 1e-12) {
+      return {
+        vertical: true,
+        x: intersectionX
+      };
+    }
+    const a = dy / dx;
+    const b =
+      intersectionY -
+      a * intersectionX;
+  
+    return {
+      vertical: false,
+      a,
+      b
+    };
   }
 
   function slopeBounds(points, ux, uy, theorySlope = 0) {
@@ -594,25 +671,63 @@
       for (let i = 0; i < 60; i++) { const mid = (a + b) / 2; if (feasibleIntercept(points, ux, uy, mid).feasible) a = mid; else b = mid; }
       return a;
     };
-    const minSlope = first === 0 ? samples[0] : refine(samples[first - 1], samples[first]);
-    const maxSlope = last === samples.length - 1 ? samples.at(-1) : refineMax(samples[last], samples[last + 1]);
-    const minRange = feasibleIntercept(points, ux, uy, minSlope), maxRange = feasibleIntercept(points, ux, uy, maxSlope);
-    const minLine = { a: minSlope, b: (minRange.lower + minRange.upper) / 2 };
-    const maxLine = { a: maxSlope, b: (maxRange.lower + maxRange.upper) / 2 };
-    const fitSlope = Math.tan((Math.atan(minSlope) + Math.atan(maxSlope)) / 2);
-    const deltaSlope = minLine.a - maxLine.a;
-    let fitIntercept;
-    if (Math.abs(deltaSlope) > 1e-12) {
-      const intersectionX = (maxLine.b - minLine.b) / deltaSlope;
-      const intersectionY = minLine.a * intersectionX + minLine.b;
-      fitIntercept = intersectionY - fitSlope * intersectionX;
-    } else {
-      fitIntercept = (minLine.b + maxLine.b) / 2;
-    }
+
+    const minSlope =
+      first === 0
+        ? samples[0]
+        : refine(
+            samples[first - 1],
+            samples[first]
+          );
+    
+    const maxSlope =
+      last === samples.length - 1
+        ? samples.at(-1)
+        : refineMax(
+            samples[last],
+            samples[last + 1]
+          );
+    
+    const minRange =
+      feasibleIntercept(
+        points,
+        ux,
+        uy,
+        minSlope
+      );
+    
+    const maxRange =
+      feasibleIntercept(
+        points,
+        ux,
+        uy,
+        maxSlope
+      );
+    
+    const minLine = {
+      a: minSlope,
+      b: (minRange.lower + minRange.upper) / 2
+    };
+    
+    const maxLine = {
+      a: maxSlope,
+      b: (maxRange.lower + maxRange.upper) / 2
+    };
+    
+    /*
+     * Echte geometrische Winkelhalbierende
+     * der beiden Grenzgeraden.
+     */
+    const fitLine =
+      angleBisectorLine(
+        minLine,
+        maxLine
+      );
+    
     return {
       min: minLine,
       max: maxLine,
-      fit: { a: fitSlope, b: fitIntercept }
+      fit: fitLine
     };
   }
 
@@ -630,9 +745,21 @@
     const bounds = Number.isFinite(ux) && Number.isFinite(uy) ? slopeBounds(activePoints, ux, uy, theoryA) : null;
     state.currentLineResult = bounds;
     if (bounds) {
-      $('#slope-min').textContent = formatNumber(bounds.min.a, 6); $('#slope-max').textContent = formatNumber(bounds.max.a, 6);
-      $('#fit-equation').textContent = `${ySymbol} = ${formatNumber(bounds.fit.a, 6)} · ${xSymbol} ${bounds.fit.b < 0 ? '−' : '+'} ${formatNumber(Math.abs(bounds.fit.b), 6)}`;
-      $('#line-note').textContent = `${activePoints.length} von ${points.length} Datenpunkten berücksichtigt.`;
+      $('#slope-min').textContent =
+        formatNumber(bounds.min.a, 6);
+      $('#slope-max').textContent =
+        formatNumber(bounds.max.a, 6);
+      if (bounds.fit?.vertical) {
+        $('#fit-equation').textContent =
+          `${xSymbol} = ${formatNumber(bounds.fit.x, 6)}`;
+      } else if (bounds.fit) {
+        $('#fit-equation').textContent =
+          `${ySymbol} = ${formatNumber(bounds.fit.a, 6)} · ${xSymbol} ${bounds.fit.b < 0 ? '−' : '+'} ${formatNumber(Math.abs(bounds.fit.b), 6)}`;
+      } else {
+        $('#fit-equation').textContent = '–';
+      }
+      $('#line-note').textContent =
+        `${activePoints.length} von ${points.length} Datenpunkten berücksichtigt.`;
     } else {
       $('#slope-min').textContent = '–'; $('#slope-max').textContent = '–'; $('#fit-equation').textContent = '–';
       $('#line-note').textContent = activePoints.length < 2 ? 'Mindestens zwei nicht ausgeschlossene Datenpaare eingeben.' : 'Für diese Unsicherheitsrechtecke wurde kein gemeinsamer Steigungsbereich gefunden.';
@@ -686,13 +813,84 @@
       });
       svg.append(point);
     });
-    const drawLine = (line, color, width, dash = '') => {
-      if (!line || !Number.isFinite(line.a) || !Number.isFinite(line.b)) return;
-      const x1 = xmin, x2 = xmax, y1 = line.a * x1 + line.b, y2 = line.a * x2 + line.b;
-      const attrs = { x1: xScale(x1), y1: yScale(y1), x2: xScale(x2), y2: yScale(y2), stroke: color, 'stroke-width': width, 'clip-path': 'url(#plot-clip)' };
-      if (dash) attrs['stroke-dasharray'] = dash;
-      svg.append(svgEl('line', attrs));
+
+    const drawLine = (
+      line,
+      color,
+      width,
+      dash = ''
+    ) => {
+      if (!line) return;
+    
+      /*
+       * Vertikale Gerade x = konstant
+       */
+      if (
+        line.vertical &&
+        Number.isFinite(line.x)
+      ) {
+        const px =
+          xScale(line.x);
+    
+        const attrs = {
+          x1: px,
+          y1: yScale(ymin),
+          x2: px,
+          y2: yScale(ymax),
+          stroke: color,
+          'stroke-width': width,
+          'clip-path': 'url(#plot-clip)'
+        };
+    
+        if (dash) {
+          attrs['stroke-dasharray'] = dash;
+        }
+    
+        svg.append(
+          svgEl('line', attrs)
+        );
+    
+        return;
+      }
+    
+      /*
+       * Normale Gerade y = a*x + b
+       */
+      if (
+        !Number.isFinite(line.a) ||
+        !Number.isFinite(line.b)
+      ) {
+        return;
+      }
+    
+      const x1 = xmin;
+      const x2 = xmax;
+    
+      const y1 =
+        line.a * x1 + line.b;
+    
+      const y2 =
+        line.a * x2 + line.b;
+    
+      const attrs = {
+        x1: xScale(x1),
+        y1: yScale(y1),
+        x2: xScale(x2),
+        y2: yScale(y2),
+        stroke: color,
+        'stroke-width': width,
+        'clip-path': 'url(#plot-clip)'
+      };
+    
+      if (dash) {
+        attrs['stroke-dasharray'] = dash;
+      }
+    
+      svg.append(
+        svgEl('line', attrs)
+      );
     };
+    
     const defs = svgEl('defs'); const clip = svgEl('clipPath', { id: 'plot-clip' }); clip.append(svgEl('rect', { x: left, y: top, width: W - left - right, height: H - top - bottom })); defs.append(clip); svg.insertBefore(defs, svg.firstChild);
     if ($('#show-theory').checked && Number.isFinite(theoryA) && Number.isFinite(theoryB)) drawLine({ a: theoryA, b: theoryB }, '#05a535', 4);
     if (bounds && $('#show-bounds').checked) { drawLine(bounds.min, '#e87524', 3, '10 7'); drawLine(bounds.max, '#e87524', 3, '10 7'); }
