@@ -26,7 +26,7 @@
     mad: ['Mittlere absolute Abweichung', 'Für jeden Messwert wird der absolute Abstand vom Mittelwert bestimmt. Der Mittelwert dieser Abstände ist die mittlere absolute Abweichung (MAD).'],
     sd: ['Standardabweichung', 'Die quadrierten Abstände vom Mittelwert werden gemittelt und daraus die Wurzel gezogen. Hier wird durch N und nicht durch N−1 geteilt.'],
     known: ['Bekannte Unsicherheit', 'Eine bereits bekannte Unsicherheit, zum Beispiel eine Ableseunsicherheit, wird direkt verwendet. Sie gilt als gleicher Betrag nach oben und unten.'],
-    theory: ['Theorie- und Grenzgeraden', 'Die Theoriegerade folgt y = a·x + b. Die Grenzgeraden besitzen die kleinste bzw. größte endliche Steigung, mit der noch alle Unsicherheitsrechtecke geschnitten werden können. Die blaue Ausgleichsgerade wird im dargestellten Diagramm als Winkelhalbierende zwischen den beiden Grenzgeraden gezeichnet.']
+    theory: ['Theorie- und Grenzgeraden', 'Die Theoriegerade folgt y = a·x + b. Die Grenzgeraden besitzen die kleinste bzw. größte endliche Steigung, mit der noch alle Unsicherheitsrechtecke geschnitten werden können. Von den beiden geometrischen Winkelhalbierenden wird diejenige verwendet, die alle berücksichtigten Unsicherheitsrechtecke schneidet.']
   };
 
   const seriesExamples = [
@@ -94,7 +94,9 @@
   function roundMeasurement(mean, uncertainty) {
     const u = Math.abs(uncertainty);
 
-    if (!Number.isFinite(u) || !Number.isFinite(mean)) return null;
+    if (!Number.isFinite(u) || !Number.isFinite(mean)) {
+      return null;
+    }
 
     if (u === 0) {
       return {
@@ -184,7 +186,10 @@
       svg.removeChild(svg.firstChild);
     }
 
-    svg.setAttribute('font-family', 'Barlow, Arial, sans-serif');
+    svg.setAttribute(
+      'font-family',
+      'Barlow, Arial, sans-serif'
+    );
   }
 
   function drawEmptyChart(svg, title, subtitle, height = 360) {
@@ -226,20 +231,30 @@
   }
 
   function showView(name) {
-    const target = ['series', 'compare', 'linear'].includes(name)
-      ? name
-      : 'home';
+    const target =
+      ['series', 'compare', 'linear'].includes(name)
+        ? name
+        : 'home';
 
     const home = $('#view-home');
 
     home.hidden = target !== 'home';
-    home.classList.toggle('active', target === 'home');
+
+    home.classList.toggle(
+      'active',
+      target === 'home'
+    );
 
     $$('.view').forEach(view => {
-      const active = view.id === `view-${target}`;
+      const active =
+        view.id === `view-${target}`;
 
       view.hidden = !active;
-      view.classList.toggle('active', active);
+
+      view.classList.toggle(
+        'active',
+        active
+      );
     });
 
     document.title =
@@ -247,9 +262,17 @@
         ? 'Messdaten-Werkbank'
         : `${$(`#view-${target} h2`)?.textContent || 'Messdaten-Werkbank'} – Messdaten-Werkbank`;
 
-    if (target === 'series') renderSeries();
-    if (target === 'compare') renderCompare();
-    if (target === 'linear') renderLinear();
+    if (target === 'series') {
+      renderSeries();
+    }
+
+    if (target === 'compare') {
+      renderCompare();
+    }
+
+    if (target === 'linear') {
+      renderLinear();
+    }
 
     window.scrollTo?.({
       top: 0,
@@ -258,22 +281,38 @@
   }
 
   function routeFromHash() {
-    showView(location.hash.replace('#', '') || 'home');
+    showView(
+      location.hash.replace('#', '') ||
+      'home'
+    );
   }
 
   function activateMethod(method, render = true) {
     state.method = method;
 
     $$('.method-button').forEach(item => {
-      const active = item.dataset.method === method;
+      const active =
+        item.dataset.method === method;
 
-      item.classList.toggle('active', active);
-      item.setAttribute('aria-checked', active ? 'true' : 'false');
+      item.classList.toggle(
+        'active',
+        active
+      );
+
+      item.setAttribute(
+        'aria-checked',
+        active ? 'true' : 'false'
+      );
     });
 
-    $('#extreme-options').hidden = method !== 'extreme';
-    $('#middle-options').hidden = method !== 'middle';
-    $('#known-options').hidden = method !== 'known';
+    $('#extreme-options').hidden =
+      method !== 'extreme';
+
+    $('#middle-options').hidden =
+      method !== 'middle';
+
+    $('#known-options').hidden =
+      method !== 'known';
 
     if (render) {
       renderSeries();
@@ -287,12 +326,18 @@
     if (!number || !range) return;
 
     range.addEventListener('input', () => {
-      number.value = formatNumber(Number(range.value), 6);
+      number.value =
+        formatNumber(
+          Number(range.value),
+          6
+        );
+
       callback();
     });
 
     number.addEventListener('input', () => {
-      const value = parseNumber(number.value);
+      const value =
+        parseNumber(number.value);
 
       if (Number.isFinite(value)) {
         if (value < Number(range.min)) {
@@ -311,10 +356,22 @@
   }
 
   function niceTicks(min, max, count = 6) {
-    const span = Math.max(Math.abs(max - min), 1e-12);
+    const span =
+      Math.max(
+        Math.abs(max - min),
+        1e-12
+      );
+
     const raw = span / count;
-    const power = 10 ** Math.floor(Math.log10(raw));
-    const fraction = raw / power;
+
+    const power =
+      10 **
+      Math.floor(
+        Math.log10(raw)
+      );
+
+    const fraction =
+      raw / power;
 
     const nice =
       fraction <= 1
@@ -325,8 +382,12 @@
             ? 5
             : 10;
 
-    const step = nice * power;
-    const start = Math.ceil(min / step) * step;
+    const step =
+      nice * power;
+
+    const start =
+      Math.ceil(min / step) *
+      step;
 
     const ticks = [];
 
@@ -346,70 +407,129 @@
   }
 
   function seriesMethod(method = state.method) {
-    const values = state.series.filter(Number.isFinite);
+    const values =
+      state.series.filter(
+        Number.isFinite
+      );
 
     if (!values.length) {
       return null;
     }
 
-    let center = mean(values);
-    let used = values.map((_, index) => index);
+    let center =
+      mean(values);
+
+    let used =
+      values.map(
+        (_, index) => index
+      );
+
     let uncertainty = 0;
 
     if (method === 'extreme') {
-      const manual = state.extremeMode === 'manual';
+      const manual =
+        state.extremeMode === 'manual';
 
       if (manual) {
-        used = used.filter(index => !state.excluded.has(index));
+        used = used.filter(
+          index =>
+            !state.excluded.has(index)
+        );
       } else if (values.length > 2) {
-        const minIndex = values.indexOf(Math.min(...values));
-        const maxIndex = values.lastIndexOf(Math.max(...values));
+        const minIndex =
+          values.indexOf(
+            Math.min(...values)
+          );
+
+        const maxIndex =
+          values.lastIndexOf(
+            Math.max(...values)
+          );
 
         used = used.filter(
-          index => index !== minIndex && index !== maxIndex
+          index =>
+            index !== minIndex &&
+            index !== maxIndex
         );
       }
 
       if (used.length) {
-        const usedValues = used.map(index => values[index]);
+        const usedValues =
+          used.map(
+            index =>
+              values[index]
+          );
 
-        center = mean(usedValues);
+        center =
+          mean(usedValues);
 
-        uncertainty = Math.max(
-          ...usedValues.map(value => Math.abs(value - center))
-        );
+        uncertainty =
+          Math.max(
+            ...usedValues.map(
+              value =>
+                Math.abs(
+                  value - center
+                )
+            )
+          );
       } else {
         center = NaN;
         uncertainty = NaN;
       }
     } else if (method === 'middle') {
       const fraction =
-        Number($('#middle-percent').value) / 100;
+        Number(
+          $('#middle-percent').value
+        ) / 100;
 
-      used = values
-        .map((value, index) => ({
-          value,
-          index
-        }))
-        .sort((a, b) => a.value - b.value);
+      used =
+        values
+          .map(
+            (value, index) => ({
+              value,
+              index
+            })
+          )
+          .sort(
+            (a, b) =>
+              a.value - b.value
+          );
 
       while (
         used.length > 2 &&
-        used.length - 2 >= values.length * fraction - 1e-10
+        used.length - 2 >=
+          values.length *
+          fraction -
+          1e-10
       ) {
-        used = used.slice(1, -1);
+        used =
+          used.slice(1, -1);
       }
 
-      used = used.map(item => item.index);
+      used =
+        used.map(
+          item => item.index
+        );
 
       if (used.length) {
-        const usedValues = used.map(index => values[index]);
+        const usedValues =
+          used.map(
+            index =>
+              values[index]
+          );
 
-        center = mean(usedValues);
+        center =
+          mean(usedValues);
 
-        uncertainty = Math.max(
-          ...usedValues.map(value => Math.abs(value - center))
-        );
+        uncertainty =
+          Math.max(
+            ...usedValues.map(
+              value =>
+                Math.abs(
+                  value - center
+                )
+            )
+          );
       } else {
         center = NaN;
         uncertainty = NaN;
@@ -417,16 +537,28 @@
     } else if (method === 'mad') {
       uncertainty =
         values.reduce(
-          (sum, value) => sum + Math.abs(value - center),
+          (sum, value) =>
+            sum +
+            Math.abs(
+              value - center
+            ),
           0
-        ) / values.length;
+        ) /
+        values.length;
     } else if (method === 'sd') {
-      uncertainty = Math.sqrt(
-        values.reduce(
-          (sum, value) => sum + (value - center) ** 2,
-          0
-        ) / values.length
-      );
+      uncertainty =
+        Math.sqrt(
+          values.reduce(
+            (sum, value) =>
+              sum +
+              (
+                value -
+                center
+              ) ** 2,
+            0
+          ) /
+          values.length
+        );
     } else if (method === 'known') {
       uncertainty =
         Math.abs(
@@ -435,9 +567,15 @@
           )
         );
     } else {
-      uncertainty = Math.max(
-        ...values.map(value => Math.abs(value - center))
-      );
+      uncertainty =
+        Math.max(
+          ...values.map(
+            value =>
+              Math.abs(
+                value - center
+              )
+          )
+        );
     }
 
     return {
@@ -445,105 +583,177 @@
       center,
       uncertainty,
       used,
-      excluded: values.map((_, i) => !used.includes(i))
+      excluded:
+        values.map(
+          (_, i) =>
+            !used.includes(i)
+        )
     };
   }
 
   function renderSeriesTable() {
-    const body = $('#series-table');
+    const body =
+      $('#series-table');
 
     body.innerHTML = '';
 
-    state.series.forEach((value, index) => {
-      const row = document.createElement('tr');
+    state.series.forEach(
+      (value, index) => {
+        const row =
+          document.createElement('tr');
 
-      row.innerHTML =
-        `<td>${index + 1}</td>` +
-        `<td><input type="text" inputmode="decimal" value="${formatNumber(value)}" aria-label="Messwert ${index + 1}"></td>` +
-        `<td class="manual-column"><input type="checkbox" aria-label="Messwert ${index + 1} ausschließen" ${state.excluded.has(index) ? 'checked' : ''}></td>` +
-        `<td><button class="delete-row" aria-label="Messwert ${index + 1} löschen">×</button></td>`;
+        row.innerHTML =
+          `<td>${index + 1}</td>` +
+          `<td><input type="text" inputmode="decimal" value="${formatNumber(value)}" aria-label="Messwert ${index + 1}"></td>` +
+          `<td class="manual-column"><input type="checkbox" aria-label="Messwert ${index + 1} ausschließen" ${state.excluded.has(index) ? 'checked' : ''}></td>` +
+          `<td><button class="delete-row" aria-label="Messwert ${index + 1} löschen">×</button></td>`;
 
-      const input = $('input[type="text"]', row);
+        const input =
+          $('input[type="text"]', row);
 
-      input.addEventListener('change', () => {
-        const parsed = parseNumber(input.value);
+        input.addEventListener(
+          'change',
+          () => {
+            const parsed =
+              parseNumber(
+                input.value
+              );
 
-        if (Number.isFinite(parsed)) {
-          state.series[index] = parsed;
-        }
+            if (
+              Number.isFinite(parsed)
+            ) {
+              state.series[index] =
+                parsed;
+            }
 
-        renderSeries();
-      });
+            renderSeries();
+          }
+        );
 
-      const checkbox = $('input[type="checkbox"]', row);
+        const checkbox =
+          $('input[type="checkbox"]', row);
 
-      checkbox.addEventListener('change', () => {
-        if (checkbox.checked) {
-          state.excluded.add(index);
-        } else {
-          state.excluded.delete(index);
-        }
+        checkbox.addEventListener(
+          'change',
+          () => {
+            if (checkbox.checked) {
+              state.excluded.add(index);
+            } else {
+              state.excluded.delete(index);
+            }
 
-        state.extremeMode = 'manual';
+            state.extremeMode =
+              'manual';
 
-        const auto =
-          $('input[name="extreme-mode"][value="auto"]');
+            const auto =
+              $('input[name="extreme-mode"][value="auto"]');
 
-        const manual =
-          $('input[name="extreme-mode"][value="manual"]');
+            const manual =
+              $('input[name="extreme-mode"][value="manual"]');
 
-        if (auto) auto.checked = false;
-        if (manual) manual.checked = true;
+            if (auto) {
+              auto.checked = false;
+            }
 
-        activateMethod('extreme');
-      });
+            if (manual) {
+              manual.checked = true;
+            }
 
-      $('.delete-row', row).addEventListener('click', () => {
-        state.series.splice(index, 1);
+            activateMethod(
+              'extreme'
+            );
+          }
+        );
 
-        state.excluded =
-          new Set(
-            [...state.excluded]
-              .filter(i => i !== index)
-              .map(i => i > index ? i - 1 : i)
+        $('.delete-row', row)
+          .addEventListener(
+            'click',
+            () => {
+              state.series.splice(
+                index,
+                1
+              );
+
+              state.excluded =
+                new Set(
+                  [...state.excluded]
+                    .filter(
+                      i =>
+                        i !== index
+                    )
+                    .map(
+                      i =>
+                        i > index
+                          ? i - 1
+                          : i
+                    )
+                );
+
+              renderSeriesTable();
+              renderSeries();
+            }
           );
 
-        renderSeriesTable();
-        renderSeries();
-      });
-
-      body.appendChild(row);
-    });
+        body.appendChild(row);
+      }
+    );
   }
 
   function renderSeries() {
-    const result = seriesMethod();
+    const result =
+      seriesMethod();
 
-    state.currentSeriesResult = result;
+    state.currentSeriesResult =
+      result;
 
-    const symbol = $('#series-symbol').value.trim();
-    const unit = $('#series-unit').value.trim();
-    const name = $('#series-name').value.trim();
+    const symbol =
+      $('#series-symbol')
+        .value
+        .trim();
+
+    const unit =
+      $('#series-unit')
+        .value
+        .trim();
+
+    const name =
+      $('#series-name')
+        .value
+        .trim();
 
     const label =
       `${symbol || 'Messwert'}${unit ? ` (in ${unit})` : ''}`;
 
-    $('#series-table-heading').textContent = label;
+    $('#series-table-heading')
+      .textContent =
+      label;
 
-    $('#series-chart-title').textContent =
+    $('#series-chart-title')
+      .textContent =
       name || symbol
         ? `${name}${name && symbol ? ' ' : ''}${symbol}${unit ? ` (in ${unit})` : ''}`
         : 'Messreihe';
 
-    if (!result || !Number.isFinite(result.uncertainty)) {
-      $('#series-result').textContent =
+    if (
+      !result ||
+      !Number.isFinite(
+        result.uncertainty
+      )
+    ) {
+      $('#series-result')
+        .textContent =
         state.series.length
           ? 'Unsicherheit noch nicht bestimmbar'
           : 'Noch keine Messwerte';
 
-      $('#series-mean').textContent = '–';
-      $('#series-uncertainty').textContent = '–';
-      $('#series-used').textContent = '–';
+      $('#series-mean')
+        .textContent = '–';
+
+      $('#series-uncertainty')
+        .textContent = '–';
+
+      $('#series-used')
+        .textContent = '–';
 
       drawEmptyChart(
         $('#series-chart'),
@@ -555,7 +765,8 @@
       return;
     }
 
-    $('#series-result').textContent =
+    $('#series-result')
+      .textContent =
       measurementText(
         symbol || 'x',
         unit,
@@ -563,24 +774,33 @@
         result.uncertainty
       );
 
-    $('#series-mean').textContent =
+    $('#series-mean')
+      .textContent =
       `${formatNumber(result.center)}${unit ? ` ${unit}` : ''}`;
 
-    $('#series-uncertainty').textContent =
+    $('#series-uncertainty')
+      .textContent =
       `${formatNumber(result.uncertainty)}${unit ? ` ${unit}` : ''}`;
 
-    $('#series-used').textContent =
+    $('#series-used')
+      .textContent =
       `${result.used.length} von ${result.values.length}`;
 
-    drawSeriesChart(result, label);
+    drawSeriesChart(
+      result,
+      label
+    );
 
-    if (!$('#method-comparison').hidden) {
+    if (
+      !$('#method-comparison').hidden
+    ) {
       renderMethodComparison();
     }
   }
 
   function drawSeriesChart(result, axisLabel) {
-    const svg = $('#series-chart');
+    const svg =
+      $('#series-chart');
 
     clearSvg(svg);
 
@@ -593,13 +813,15 @@
     let min =
       Math.min(
         ...result.values,
-        result.center - result.uncertainty
+        result.center -
+        result.uncertainty
       );
 
     let max =
       Math.max(
         ...result.values,
-        result.center + result.uncertainty
+        result.center +
+        result.uncertainty
       );
 
     let span =
@@ -639,39 +861,54 @@
       })
     );
 
-    niceTicks(min, max).forEach(tick => {
-      const px = x(tick);
+    niceTicks(
+      min,
+      max
+    ).forEach(
+      tick => {
+        const px =
+          x(tick);
 
-      svg.append(
-        svgEl('line', {
-          x1: px,
-          y1: axisY - 7,
-          x2: px,
-          y2: axisY + 7,
-          stroke: '#667269'
-        })
-      );
+        svg.append(
+          svgEl('line', {
+            x1: px,
+            y1: axisY - 7,
+            x2: px,
+            y2: axisY + 7,
+            stroke: '#667269'
+          })
+        );
 
-      svg.append(
-        svgEl(
-          'text',
-          {
-            x: px,
-            y: axisY + 30,
-            fill: '#4f5b53',
-            'font-size': 17,
-            'text-anchor': 'middle'
-          },
-          formatNumber(tick, 6)
-        )
-      );
-    });
+        svg.append(
+          svgEl(
+            'text',
+            {
+              x: px,
+              y: axisY + 30,
+              fill: '#4f5b53',
+              'font-size': 17,
+              'text-anchor': 'middle'
+            },
+            formatNumber(
+              tick,
+              6
+            )
+          )
+        );
+      }
+    );
 
     const lo =
-      x(result.center - result.uncertainty);
+      x(
+        result.center -
+        result.uncertainty
+      );
 
     const hi =
-      x(result.center + result.uncertainty);
+      x(
+        result.center +
+        result.uncertainty
+      );
 
     svg.append(
       svgEl('line', {
@@ -685,20 +922,22 @@
       })
     );
 
-    [lo, hi].forEach(px => {
-      svg.append(
-        svgEl('line', {
-          x1: px,
-          y1: 198,
-          x2: px,
-          y2: 238,
-          stroke: '#05a535',
-          'stroke-width': 4
-        })
-      );
-    });
+    [lo, hi].forEach(
+      px =>
+        svg.append(
+          svgEl('line', {
+            x1: px,
+            y1: 198,
+            x2: px,
+            y2: 238,
+            stroke: '#05a535',
+            'stroke-width': 4
+          })
+        )
+    );
 
-    const mx = x(result.center);
+    const mx =
+      x(result.center);
 
     svg.append(
       svgEl('line', {
@@ -726,66 +965,107 @@
       )
     );
 
-    result.values.forEach((value, index) => {
-      const cy = 132 + (index % 4) * 19;
-      const excluded = result.excluded[index];
+    result.values.forEach(
+      (value, index) => {
+        const cy =
+          132 +
+          (index % 4) * 19;
 
-      const point =
-        svgEl('circle', {
-          cx: x(value),
-          cy,
-          r: 9,
-          fill: excluded ? '#adb5af' : '#e87524',
-          stroke: '#fff',
-          'stroke-width': 2,
-          tabindex: 0,
-          role: 'button',
-          'aria-label':
-            `Messwert ${index + 1} ${excluded ? 'wieder einbeziehen' : 'ausschließen'}`,
-          style: 'cursor:pointer'
-        });
+        const excluded =
+          result.excluded[index];
 
-      const togglePoint = () => {
-        if (state.excluded.has(index)) {
-          state.excluded.delete(index);
-        } else {
-          state.excluded.add(index);
-        }
+        const point =
+          svgEl('circle', {
+            cx: x(value),
+            cy,
+            r: 9,
+            fill:
+              excluded
+                ? '#adb5af'
+                : '#e87524',
+            stroke: '#fff',
+            'stroke-width': 2,
+            tabindex: 0,
+            role: 'button',
+            'aria-label':
+              `Messwert ${index + 1} ${excluded ? 'wieder einbeziehen' : 'ausschließen'}`,
+            style: 'cursor:pointer'
+          });
 
-        state.extremeMode = 'manual';
+        const togglePoint =
+          () => {
+            if (
+              state.excluded.has(
+                index
+              )
+            ) {
+              state.excluded.delete(
+                index
+              );
+            } else {
+              state.excluded.add(
+                index
+              );
+            }
 
-        const auto =
-          $('input[name="extreme-mode"][value="auto"]');
+            state.extremeMode =
+              'manual';
 
-        const manual =
-          $('input[name="extreme-mode"][value="manual"]');
+            const auto =
+              $('input[name="extreme-mode"][value="auto"]');
 
-        if (auto) auto.checked = false;
-        if (manual) manual.checked = true;
+            const manual =
+              $('input[name="extreme-mode"][value="manual"]');
 
-        activateMethod('extreme', false);
+            if (auto) {
+              auto.checked = false;
+            }
 
-        renderSeriesTable();
-        renderSeries();
-      };
+            if (manual) {
+              manual.checked = true;
+            }
 
-      point.addEventListener('click', togglePoint);
+            activateMethod(
+              'extreme',
+              false
+            );
 
-      point.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          togglePoint();
-        }
-      });
+            renderSeriesTable();
+            renderSeries();
+          };
 
-      svg.append(point);
-    });
+        point.addEventListener(
+          'click',
+          togglePoint
+        );
+
+        point.addEventListener(
+          'keydown',
+          event => {
+            if (
+              event.key === 'Enter' ||
+              event.key === ' '
+            ) {
+              event.preventDefault();
+              togglePoint();
+            }
+          }
+        );
+
+        svg.append(point);
+      }
+    );
 
     svg.append(
       svgEl(
         'text',
         {
-          x: (left + W - right) / 2,
+          x:
+            (
+              left +
+              W -
+              right
+            ) / 2,
           y: 390,
           fill: '#172019',
           'font-size': 19,
@@ -819,60 +1099,81 @@
       ]);
     }
 
-    const body = $('#method-comparison-body');
+    const body =
+      $('#method-comparison-body');
 
     body.innerHTML = '';
 
-    const symbol = $('#series-symbol').value;
-    const unit = $('#series-unit').value;
+    const symbol =
+      $('#series-symbol').value;
 
-    methods.forEach(([id, label]) => {
-      const result = seriesMethod(id);
+    const unit =
+      $('#series-unit').value;
 
-      if (
-        !result ||
-        !Number.isFinite(result.uncertainty)
-      ) {
-        return;
+    methods.forEach(
+      ([id, label]) => {
+        const result =
+          seriesMethod(id);
+
+        if (
+          !result ||
+          !Number.isFinite(
+            result.uncertainty
+          )
+        ) {
+          return;
+        }
+
+        const row =
+          document.createElement('tr');
+
+        row.innerHTML =
+          `<td>${label}</td>` +
+          `<td>${formatNumber(result.uncertainty)}${unit ? ` ${unit}` : ''}</td>` +
+          `<td><strong>${measurementText(
+            symbol,
+            unit,
+            result.center,
+            result.uncertainty
+          )}</strong></td>`;
+
+        body.appendChild(row);
       }
-
-      const row = document.createElement('tr');
-
-      row.innerHTML =
-        `<td>${label}</td>` +
-        `<td>${formatNumber(result.uncertainty)}${unit ? ` ${unit}` : ''}</td>` +
-        `<td><strong>${measurementText(
-          symbol,
-          unit,
-          result.center,
-          result.uncertainty
-        )}</strong></td>`;
-
-      body.appendChild(row);
-    });
+    );
   }
 
   function parseSeriesText(text) {
     const tokens =
       text
         .split(/[;\t\n\r]+/)
-        .flatMap(part => {
-          const trimmed = part.trim();
+        .flatMap(
+          part => {
+            const trimmed =
+              part.trim();
 
-          if (!trimmed) return [];
+            if (!trimmed) {
+              return [];
+            }
 
-          if (
-            /^-?\d+(?:[.,]\d+)?(?:\s+-?\d+(?:[.,]\d+)?)+$/.test(trimmed)
-          ) {
-            return trimmed.split(/\s+/);
+            if (
+              /^-?\d+(?:[.,]\d+)?(?:\s+-?\d+(?:[.,]\d+)?)+$/.test(
+                trimmed
+              )
+            ) {
+              return trimmed.split(
+                /\s+/
+              );
+            }
+
+            return [trimmed];
           }
-
-          return [trimmed];
-        });
+        );
 
     return tokens
       .map(parseNumber)
-      .filter(Number.isFinite);
+      .filter(
+        Number.isFinite
+      );
   }
 
   function parseTableText(text) {
@@ -880,7 +1181,10 @@
       String(text)
         .replace(/^\uFEFF/, '')
         .split(/\r?\n/)
-        .map(line => line.trim())
+        .map(
+          line =>
+            line.trim()
+        )
         .filter(Boolean);
 
     if (!lines.length) {
@@ -895,7 +1199,10 @@
       lines.reduce(
         (n, line) =>
           n +
-          (line.match(/\t/g) || []).length,
+          (
+            line.match(/\t/g) ||
+            []
+          ).length,
         0
       );
 
@@ -903,7 +1210,10 @@
       lines.reduce(
         (n, line) =>
           n +
-          (line.match(/;/g) || []).length,
+          (
+            line.match(/;/g) ||
+            []
+          ).length,
         0
       );
 
@@ -918,7 +1228,10 @@
       const commaDelimited =
         lines.some(
           line =>
-            (line.match(/,/g) || []).length > 1
+            (
+              line.match(/,/g) ||
+              []
+            ).length > 1
         ) &&
         lines.some(
           line =>
@@ -943,7 +1256,8 @@
         .map(
           row =>
             row.map(
-              cell => cell.trim()
+              cell =>
+                cell.trim()
             )
         );
 
@@ -980,7 +1294,9 @@
                 `Spalte ${i + 1}`
             )
         : Array.from(
-            { length: width },
+            {
+              length: width
+            },
             (_, i) =>
               `Spalte ${i + 1}`
           );
@@ -989,7 +1305,9 @@
       raw.map(
         row =>
           Array.from(
-            { length: width },
+            {
+              length: width
+            },
             (_, i) =>
               parseNumber(row[i])
           )
@@ -1004,7 +1322,8 @@
 
   function metadataFromHeader(header) {
     const raw =
-      String(header || '').trim();
+      String(header || '')
+        .trim();
 
     if (
       !raw ||
@@ -1025,7 +1344,12 @@
 
     const base =
       unitMatch
-        ? raw.slice(0, unitMatch.index).trim()
+        ? raw
+            .slice(
+              0,
+              unitMatch.index
+            )
+            .trim()
         : raw;
 
     const tokens =
@@ -1035,13 +1359,17 @@
       tokens.at(-1) || '';
 
     const symbol =
-      /^[A-Za-zÄÖÜäöüα-ωΑ-Ω][A-Za-z0-9₀-₉α-ωΑ-Ω]{0,3}$/.test(last)
+      /^[A-Za-zÄÖÜäöüα-ωΑ-Ω][A-Za-z0-9₀-₉α-ωΑ-Ω]{0,3}$/.test(
+        last
+      )
         ? last
         : base;
 
     const name =
       symbol !== base
-        ? tokens.slice(0, -1).join(' ')
+        ? tokens
+            .slice(0, -1)
+            .join(' ')
         : '';
 
     return {
@@ -1052,92 +1380,143 @@
   }
 
   function applyMetadataFromHeader(header, prefix) {
-    const meta = metadataFromHeader(header);
+    const meta =
+      metadataFromHeader(header);
 
     if (!meta) return;
 
     if (prefix === 'series') {
-      if (meta.name) $('#series-name').value = meta.name;
-      if (meta.symbol) $('#series-symbol').value = meta.symbol;
-      if (meta.unit) $('#series-unit').value = meta.unit;
+      if (meta.name) {
+        $('#series-name').value =
+          meta.name;
+      }
+
+      if (meta.symbol) {
+        $('#series-symbol').value =
+          meta.symbol;
+      }
+
+      if (meta.unit) {
+        $('#series-unit').value =
+          meta.unit;
+      }
     } else {
-      if (meta.name) $(`#${prefix}-name`).value = meta.name;
-      if (meta.symbol) $(`#${prefix}-symbol`).value = meta.symbol;
-      if (meta.unit) $(`#${prefix}-unit`).value = meta.unit;
+      if (meta.name) {
+        $(`#${prefix}-name`).value =
+          meta.name;
+      }
+
+      if (meta.symbol) {
+        $(`#${prefix}-symbol`).value =
+          meta.symbol;
+      }
+
+      if (meta.unit) {
+        $(`#${prefix}-unit`).value =
+          meta.unit;
+      }
     }
   }
 
   function updateColumnSelects(parsed, selectors) {
-    selectors.forEach(selector => {
-      const select = $(selector);
+    selectors.forEach(
+      selector => {
+        const select =
+          $(selector);
 
-      select.innerHTML = '';
+        select.innerHTML = '';
 
-      parsed.headers.forEach((header, index) => {
-        const option =
-          document.createElement('option');
+        parsed.headers.forEach(
+          (header, index) => {
+            const option =
+              document.createElement(
+                'option'
+              );
 
-        option.value = index;
-        option.textContent = header;
+            option.value =
+              index;
 
-        select.appendChild(option);
-      });
-    });
+            option.textContent =
+              header;
+
+            select.appendChild(
+              option
+            );
+          }
+        );
+      }
+    );
   }
 
   function handleFile(file, mode) {
     if (!file) return;
 
-    const reader = new FileReader();
+    const reader =
+      new FileReader();
 
-    reader.onload = () => {
-      const parsed =
-        parseTableText(reader.result);
+    reader.onload =
+      () => {
+        const parsed =
+          parseTableText(
+            reader.result
+          );
 
-      if (!parsed.rows.length) {
-        return toast(
-          'Keine numerischen Daten gefunden.'
-        );
-      }
-
-      if (mode === 'series') {
-        state.seriesImport = parsed;
-
-        updateColumnSelects(
-          parsed,
-          ['#series-column']
-        );
-
-        $('#series-import-map').hidden = false;
-      } else {
-        state.linearImport = parsed;
-
-        updateColumnSelects(
-          parsed,
-          [
-            '#linear-x-column',
-            '#linear-y-column'
-          ]
-        );
-
-        if (parsed.headers.length > 1) {
-          $('#linear-y-column').value = '1';
+        if (!parsed.rows.length) {
+          return toast(
+            'Keine numerischen Daten gefunden.'
+          );
         }
 
-        $('#linear-import-map').hidden = false;
-      }
+        if (mode === 'series') {
+          state.seriesImport =
+            parsed;
 
-      toast(
-        'Datei eingelesen – bitte Spalten zuordnen.'
-      );
-    };
+          updateColumnSelects(
+            parsed,
+            [
+              '#series-column'
+            ]
+          );
+
+          $('#series-import-map')
+            .hidden = false;
+        } else {
+          state.linearImport =
+            parsed;
+
+          updateColumnSelects(
+            parsed,
+            [
+              '#linear-x-column',
+              '#linear-y-column'
+            ]
+          );
+
+          if (
+            parsed.headers.length >
+            1
+          ) {
+            $('#linear-y-column')
+              .value = '1';
+          }
+
+          $('#linear-import-map')
+            .hidden = false;
+        }
+
+        toast(
+          'Datei eingelesen – bitte Spalten zuordnen.'
+        );
+      };
 
     reader.readAsText(file);
   }
 
   function setSeriesExample(id) {
     if (id === 'random') {
-      return openRandomDialog('series');
+      return openRandomDialog(
+        'series'
+      );
     }
 
     const datasets = {
@@ -1192,15 +1571,23 @@
       }
     };
 
-    const data = datasets[id];
+    const data =
+      datasets[id];
 
     if (!data) return;
 
-    $('#series-name').value = data.name;
-    $('#series-symbol').value = data.symbol;
-    $('#series-unit').value = data.unit;
+    $('#series-name').value =
+      data.name;
 
-    state.series = data.values;
+    $('#series-symbol').value =
+      data.symbol;
+
+    $('#series-unit').value =
+      data.unit;
+
+    state.series =
+      data.values;
+
     state.excluded.clear();
 
     $('#series-paste').value =
@@ -1214,51 +1601,68 @@
 
   function renderCompare() {
     const items =
-      ['a', 'b'].map(id => ({
-        id,
+      ['a', 'b'].map(
+        id => ({
+          id,
 
-        label:
-          $(`#compare-${id}-label`).value.trim() ||
-          `Ergebnis ${id.toUpperCase()}`,
+          label:
+            $(`#compare-${id}-label`)
+              .value
+              .trim() ||
+            `Ergebnis ${id.toUpperCase()}`,
 
-        symbol:
-          $(`#compare-${id}-symbol`).value.trim() ||
-          id.toUpperCase(),
+          symbol:
+            $(`#compare-${id}-symbol`)
+              .value
+              .trim() ||
+            id.toUpperCase(),
 
-        unit:
-          $(`#compare-${id}-unit`).value.trim(),
+          unit:
+            $(`#compare-${id}-unit`)
+              .value
+              .trim(),
 
-        value:
-          parseNumber(
-            $(`#compare-${id}-value`).value
-          ),
-
-        u:
-          Math.abs(
+          value:
             parseNumber(
-              $(`#compare-${id}-u`).value
-            )
-          )
-      }));
+              $(`#compare-${id}-value`)
+                .value
+            ),
 
-    items.forEach(item => {
-      $(`#compare-${item.id}-result`).textContent =
-        Number.isFinite(item.value) &&
-        Number.isFinite(item.u)
-          ? measurementText(
-              item.symbol,
-              item.unit,
-              item.value,
-              item.u
+          u:
+            Math.abs(
+              parseNumber(
+                $(`#compare-${id}-u`)
+                  .value
+              )
             )
-          : '–';
-    });
+        })
+      );
+
+    items.forEach(
+      item => {
+        $(`#compare-${item.id}-result`)
+          .textContent =
+          Number.isFinite(item.value) &&
+          Number.isFinite(item.u)
+            ? measurementText(
+                item.symbol,
+                item.unit,
+                item.value,
+                item.u
+              )
+            : '–';
+      }
+    );
 
     const valid =
       items.filter(
         item =>
-          Number.isFinite(item.value) &&
-          Number.isFinite(item.u)
+          Number.isFinite(
+            item.value
+          ) &&
+          Number.isFinite(
+            item.u
+          )
       );
 
     const reference =
@@ -1266,7 +1670,8 @@
         $('#compare-reference').value
       );
 
-    const svg = $('#compare-chart');
+    const svg =
+      $('#compare-chart');
 
     clearSvg(svg);
 
@@ -1289,7 +1694,8 @@
       Math.min(
         ...valid.map(
           item =>
-            item.value - item.u
+            item.value -
+            item.u
         )
       );
 
@@ -1297,13 +1703,25 @@
       Math.max(
         ...valid.map(
           item =>
-            item.value + item.u
+            item.value +
+            item.u
         )
       );
 
-    if (Number.isFinite(reference)) {
-      min = Math.min(min, reference);
-      max = Math.max(max, reference);
+    if (
+      Number.isFinite(reference)
+    ) {
+      min =
+        Math.min(
+          min,
+          reference
+        );
+
+      max =
+        Math.max(
+          max,
+          reference
+        );
     }
 
     const rawSpan =
@@ -1311,17 +1729,25 @@
       Math.abs(max) * .1 ||
       1;
 
-    min -= rawSpan * .14;
-    max += rawSpan * .14;
+    min -=
+      rawSpan * .14;
 
-    const span = max - min;
+    max +=
+      rawSpan * .14;
+
+    const span =
+      max - min;
 
     const x =
       value =>
         left +
         (value - min) /
         span *
-        (W - left - right);
+        (
+          W -
+          left -
+          right
+        );
 
     svg.append(
       svgEl('rect', {
@@ -1333,27 +1759,44 @@
 
     const overlapStart =
       Math.max(
-        valid[0].value - valid[0].u,
-        valid[1].value - valid[1].u
+        valid[0].value -
+        valid[0].u,
+
+        valid[1].value -
+        valid[1].u
       );
 
     const overlapEnd =
       Math.min(
-        valid[0].value + valid[0].u,
-        valid[1].value + valid[1].u
+        valid[0].value +
+        valid[0].u,
+
+        valid[1].value +
+        valid[1].u
       );
 
-    if (overlapStart <= overlapEnd) {
-      const ox1 = x(overlapStart);
-      const ox2 = x(overlapEnd);
+    if (
+      overlapStart <=
+      overlapEnd
+    ) {
+      const ox1 =
+        x(overlapStart);
+
+      const ox2 =
+        x(overlapEnd);
 
       svg.append(
         svgEl('rect', {
           x: ox1,
           y: 58,
-          width: Math.max(ox2 - ox1, 2),
+          width:
+            Math.max(
+              ox2 - ox1,
+              2
+            ),
           height: 196,
-          fill: 'rgba(5,165,53,.14)',
+          fill:
+            'rgba(5,165,53,.14)',
           stroke: '#05a535',
           'stroke-width': 1.5
         })
@@ -1363,9 +1806,14 @@
         svgEl(
           'text',
           {
-            x: (ox1 + ox2) / 2,
+            x:
+              (
+                ox1 +
+                ox2
+              ) / 2,
             y: 49,
-            'text-anchor': 'middle',
+            'text-anchor':
+              'middle',
             fill: '#08752b',
             'font-size': 16,
             'font-weight': 600
@@ -1375,8 +1823,11 @@
       );
     }
 
-    if (Number.isFinite(reference)) {
-      const rx = x(reference);
+    if (
+      Number.isFinite(reference)
+    ) {
+      const rx =
+        x(reference);
 
       svg.append(
         svgEl('line', {
@@ -1386,7 +1837,8 @@
           y2: 285,
           stroke: '#172019',
           'stroke-width': 3,
-          'stroke-dasharray': '8 6'
+          'stroke-dasharray':
+            '8 6'
         })
       );
 
@@ -1396,7 +1848,8 @@
           {
             x: rx,
             y: 24,
-            'text-anchor': 'middle',
+            'text-anchor':
+              'middle',
             fill: '#172019',
             'font-size': 16,
             'font-weight': 600
@@ -1419,125 +1872,164 @@
       })
     );
 
-    niceTicks(min, max).forEach(tick => {
-      const px = x(tick);
+    niceTicks(
+      min,
+      max
+    ).forEach(
+      tick => {
+        const px =
+          x(tick);
 
-      svg.append(
-        svgEl('line', {
-          x1: px,
-          y1: axisY - 6,
-          x2: px,
-          y2: axisY + 6,
-          stroke: '#667269'
-        })
-      );
-
-      svg.append(
-        svgEl(
-          'text',
-          {
-            x: px,
-            y: axisY + 28,
-            'text-anchor': 'middle',
-            fill: '#4f5b53',
-            'font-size': 17
-          },
-          formatNumber(tick, 6)
-        )
-      );
-    });
-
-    valid.forEach((item, i) => {
-      const y = 105 + i * 105;
-      const color = i ? '#e87524' : '#245f99';
-
-      const lo = x(item.value - item.u);
-      const hi = x(item.value + item.u);
-      const mid = x(item.value);
-
-      svg.append(
-        svgEl(
-          'text',
-          {
-            x: left - 18,
-            y: y + 6,
-            'text-anchor': 'end',
-            fill: '#172019',
-            'font-size': 20,
-            'font-weight': 600
-          },
-          item.label
-        )
-      );
-
-      svg.append(
-        svgEl('line', {
-          x1: lo,
-          y1: y,
-          x2: hi,
-          y2: y,
-          stroke: color,
-          'stroke-width': 10,
-          'stroke-linecap': 'round'
-        })
-      );
-
-      [lo, hi].forEach(px => {
         svg.append(
           svgEl('line', {
             x1: px,
-            y1: y - 18,
+            y1: axisY - 6,
             x2: px,
-            y2: y + 18,
-            stroke: color,
-            'stroke-width': 4
+            y2: axisY + 6,
+            stroke: '#667269'
           })
         );
-      });
 
-      svg.append(
-        svgEl('circle', {
-          cx: mid,
-          cy: y,
-          r: 10,
-          fill: '#fff',
-          stroke: color,
-          'stroke-width': 5
-        })
-      );
+        svg.append(
+          svgEl(
+            'text',
+            {
+              x: px,
+              y: axisY + 28,
+              'text-anchor':
+                'middle',
+              fill: '#4f5b53',
+              'font-size': 17
+            },
+            formatNumber(
+              tick,
+              6
+            )
+          )
+        );
+      }
+    );
 
-      svg.append(
-        svgEl(
-          'text',
-          {
-            x: mid,
-            y: y - 26,
-            'text-anchor': 'middle',
-            fill: color,
-            'font-size': 15,
-            'font-weight': 600
-          },
-          'Bestwert'
-        )
-      );
+    valid.forEach(
+      (item, i) => {
+        const y =
+          105 +
+          i * 105;
 
-      svg.append(
-        svgEl(
-          'text',
-          {
-            x: (lo + hi) / 2,
-            y: y + 38,
-            'text-anchor': 'middle',
-            fill: color,
-            'font-size': 15
-          },
-          'Unsicherheitsintervall'
-        )
-      );
-    });
+        const color =
+          i
+            ? '#e87524'
+            : '#245f99';
+
+        const lo =
+          x(
+            item.value -
+            item.u
+          );
+
+        const hi =
+          x(
+            item.value +
+            item.u
+          );
+
+        const mid =
+          x(item.value);
+
+        svg.append(
+          svgEl(
+            'text',
+            {
+              x: left - 18,
+              y: y + 6,
+              'text-anchor':
+                'end',
+              fill: '#172019',
+              'font-size': 20,
+              'font-weight': 600
+            },
+            item.label
+          )
+        );
+
+        svg.append(
+          svgEl('line', {
+            x1: lo,
+            y1: y,
+            x2: hi,
+            y2: y,
+            stroke: color,
+            'stroke-width': 10,
+            'stroke-linecap':
+              'round'
+          })
+        );
+
+        [lo, hi].forEach(
+          px =>
+            svg.append(
+              svgEl('line', {
+                x1: px,
+                y1: y - 18,
+                x2: px,
+                y2: y + 18,
+                stroke: color,
+                'stroke-width': 4
+              })
+            )
+        );
+
+        svg.append(
+          svgEl('circle', {
+            cx: mid,
+            cy: y,
+            r: 10,
+            fill: '#fff',
+            stroke: color,
+            'stroke-width': 5
+          })
+        );
+
+        svg.append(
+          svgEl(
+            'text',
+            {
+              x: mid,
+              y: y - 26,
+              'text-anchor':
+                'middle',
+              fill: color,
+              'font-size': 15,
+              'font-weight': 600
+            },
+            'Bestwert'
+          )
+        );
+
+        svg.append(
+          svgEl(
+            'text',
+            {
+              x:
+                (
+                  lo +
+                  hi
+                ) / 2,
+              y: y + 38,
+              'text-anchor':
+                'middle',
+              fill: color,
+              'font-size': 15
+            },
+            'Unsicherheitsintervall'
+          )
+        );
+      }
+    );
 
     const commonUnit =
-      valid[0].unit === valid[1].unit
+      valid[0].unit ===
+      valid[1].unit
         ? valid[0].unit
         : '';
 
@@ -1545,7 +2037,12 @@
       svgEl(
         'text',
         {
-          x: (left + W - right) / 2,
+          x:
+            (
+              left +
+              W -
+              right
+            ) / 2,
           y: 348,
           'text-anchor': 'middle',
           fill: '#172019',
@@ -1560,49 +2057,88 @@
   }
 
   function renderLinearTable() {
-    const body = $('#linear-table');
+    const body =
+      $('#linear-table');
 
     body.innerHTML = '';
 
-    state.linear.forEach((pair, index) => {
-      const row = document.createElement('tr');
-
-      row.innerHTML =
-        `<td>${index + 1}</td>` +
-        `<td><input type="text" inputmode="decimal" value="${formatNumber(pair[0])}" aria-label="x-Wert ${index + 1}"></td>` +
-        `<td><input type="text" inputmode="decimal" value="${formatNumber(pair[1])}" aria-label="y-Wert ${index + 1}"></td>` +
-        `<td><button class="delete-row" aria-label="Datenpaar ${index + 1} löschen">×</button></td>`;
-
-      const inputs = $$('input', row);
-
-      inputs.forEach((input, coordinate) => {
-        input.addEventListener('change', () => {
-          const value = parseNumber(input.value);
-
-          if (Number.isFinite(value)) {
-            state.linear[index][coordinate] = value;
-          }
-
-          renderLinear();
-        });
-      });
-
-      $('.delete-row', row).addEventListener('click', () => {
-        state.linear.splice(index, 1);
-
-        state.linearExcluded =
-          new Set(
-            [...state.linearExcluded]
-              .filter(i => i !== index)
-              .map(i => i > index ? i - 1 : i)
+    state.linear.forEach(
+      (pair, index) => {
+        const row =
+          document.createElement(
+            'tr'
           );
 
-        renderLinearTable();
-        renderLinear();
-      });
+        row.innerHTML =
+          `<td>${index + 1}</td>` +
+          `<td><input type="text" inputmode="decimal" value="${formatNumber(pair[0])}" aria-label="x-Wert ${index + 1}"></td>` +
+          `<td><input type="text" inputmode="decimal" value="${formatNumber(pair[1])}" aria-label="y-Wert ${index + 1}"></td>` +
+          `<td><button class="delete-row" aria-label="Datenpaar ${index + 1} löschen">×</button></td>`;
 
-      body.appendChild(row);
-    });
+        const inputs =
+          $$('input', row);
+
+        inputs.forEach(
+          (
+            input,
+            coordinate
+          ) =>
+            input.addEventListener(
+              'change',
+              () => {
+                const value =
+                  parseNumber(
+                    input.value
+                  );
+
+                if (
+                  Number.isFinite(
+                    value
+                  )
+                ) {
+                  state.linear[index][coordinate] =
+                    value;
+                }
+
+                renderLinear();
+              }
+            )
+        );
+
+        $('.delete-row', row)
+          .addEventListener(
+            'click',
+            () => {
+              state.linear.splice(
+                index,
+                1
+              );
+
+              state.linearExcluded =
+                new Set(
+                  [
+                    ...state.linearExcluded
+                  ]
+                    .filter(
+                      i =>
+                        i !== index
+                    )
+                    .map(
+                      i =>
+                        i > index
+                          ? i - 1
+                          : i
+                    )
+                );
+
+              renderLinearTable();
+              renderLinear();
+            }
+          );
+
+        body.appendChild(row);
+      }
+    );
   }
 
   function feasibleIntercept(points, ux, uy, slope) {
@@ -1623,19 +2159,28 @@
       lower =
         Math.max(
           lower,
-          y - uy - slope * xForLower
+          y -
+          uy -
+          slope *
+          xForLower
         );
 
       upper =
         Math.min(
           upper,
-          y + uy - slope * xForUpper
+          y +
+          uy -
+          slope *
+          xForUpper
         );
     });
 
     return {
       feasible:
-        lower <= upper + 1e-9,
+        lower <=
+        upper +
+        1e-9,
+
       lower,
       upper
     };
@@ -1649,34 +2194,45 @@
     const top = 35;
     const bottom = 82;
 
-    ux = Number.isFinite(ux) ? ux : 0;
-    uy = Number.isFinite(uy) ? uy : 0;
+    ux =
+      Number.isFinite(ux)
+        ? ux
+        : 0;
+
+    uy =
+      Number.isFinite(uy)
+        ? uy
+        : 0;
 
     let xmin =
       Math.min(
         ...points.map(
-          p => p[0] - ux
+          p =>
+            p[0] - ux
         )
       );
 
     let xmax =
       Math.max(
         ...points.map(
-          p => p[0] + ux
+          p =>
+            p[0] + ux
         )
       );
 
     let ymin =
       Math.min(
         ...points.map(
-          p => p[1] - uy
+          p =>
+            p[1] - uy
         )
       );
 
     let ymax =
       Math.max(
         ...points.map(
-          p => p[1] + uy
+          p =>
+            p[1] + uy
         )
       );
 
@@ -1686,17 +2242,27 @@
     const ySpanRaw =
       ymax - ymin || 1;
 
-    xmin -= xSpanRaw * .09;
-    xmax += xSpanRaw * .09;
+    xmin -=
+      xSpanRaw * .09;
 
-    ymin -= ySpanRaw * .12;
-    ymax += ySpanRaw * .12;
+    xmax +=
+      xSpanRaw * .09;
+
+    ymin -=
+      ySpanRaw * .12;
+
+    ymax +=
+      ySpanRaw * .12;
 
     const plotWidth =
-      W - left - right;
+      W -
+      left -
+      right;
 
     const plotHeight =
-      H - top - bottom;
+      H -
+      top -
+      bottom;
 
     const xPixelsPerUnit =
       plotWidth /
@@ -1737,8 +2303,148 @@
     };
   }
 
-  function visualAngleBisector(line1, line2, geometry) {
-    if (!line1 || !line2 || !geometry) {
+  function lineIntersectsRectangle(
+    line,
+    point,
+    ux,
+    uy
+  ) {
+    if (!line || !point) {
+      return false;
+    }
+
+    const [x, y] =
+      point;
+
+    const epsilon =
+      1e-9;
+
+    if (line.vertical) {
+      if (
+        !Number.isFinite(
+          line.x
+        )
+      ) {
+        return false;
+      }
+
+      return (
+        line.x >=
+        x -
+        ux -
+        epsilon &&
+        line.x <=
+        x +
+        ux +
+        epsilon
+      );
+    }
+
+    if (
+      !Number.isFinite(line.a) ||
+      !Number.isFinite(line.b)
+    ) {
+      return false;
+    }
+
+    const xLeft =
+      x - ux;
+
+    const xRight =
+      x + ux;
+
+    const yAtLeft =
+      line.a *
+      xLeft +
+      line.b;
+
+    const yAtRight =
+      line.a *
+      xRight +
+      line.b;
+
+    const lineYMin =
+      Math.min(
+        yAtLeft,
+        yAtRight
+      );
+
+    const lineYMax =
+      Math.max(
+        yAtLeft,
+        yAtRight
+      );
+
+    const rectangleYMin =
+      y - uy;
+
+    const rectangleYMax =
+      y + uy;
+
+    return (
+      lineYMax >=
+      rectangleYMin -
+      epsilon &&
+      lineYMin <=
+      rectangleYMax +
+      epsilon
+    );
+  }
+
+  function lineIntersectsAllRectangles(
+    line,
+    points,
+    ux,
+    uy
+  ) {
+    return points.every(
+      point =>
+        lineIntersectsRectangle(
+          line,
+          point,
+          ux,
+          uy
+        )
+    );
+  }
+
+  function visualAngleDistance(
+    angle1,
+    angle2
+  ) {
+    let difference =
+      Math.abs(
+        angle1 -
+        angle2
+      ) %
+      Math.PI;
+
+    if (
+      difference >
+      Math.PI / 2
+    ) {
+      difference =
+        Math.PI -
+        difference;
+    }
+
+    return difference;
+  }
+
+  function visualAngleBisector(
+    line1,
+    line2,
+    geometry,
+    points,
+    ux,
+    uy
+  ) {
+    if (
+      !line1 ||
+      !line2 ||
+      !geometry ||
+      !points?.length
+    ) {
       return null;
     }
 
@@ -1748,8 +2454,12 @@
     } = geometry;
 
     if (
-      !Number.isFinite(xPixelsPerUnit) ||
-      !Number.isFinite(yPixelsPerUnit) ||
+      !Number.isFinite(
+        xPixelsPerUnit
+      ) ||
+      !Number.isFinite(
+        yPixelsPerUnit
+      ) ||
       xPixelsPerUnit <= 0 ||
       yPixelsPerUnit <= 0
     ) {
@@ -1757,20 +2467,38 @@
     }
 
     const deltaSlope =
-      line1.a - line2.a;
+      line1.a -
+      line2.a;
 
     if (
-      Math.abs(deltaSlope) < 1e-12
+      Math.abs(deltaSlope) <
+      1e-12
     ) {
-      return {
+      const middleLine = {
         vertical: false,
         a: line1.a,
-        b: (line1.b + line2.b) / 2
+        b:
+          (
+            line1.b +
+            line2.b
+          ) / 2
       };
+
+      return lineIntersectsAllRectangles(
+        middleLine,
+        points,
+        ux,
+        uy
+      )
+        ? middleLine
+        : null;
     }
 
     const intersectionX =
-      (line2.b - line1.b) /
+      (
+        line2.b -
+        line1.b
+      ) /
       deltaSlope;
 
     const intersectionY =
@@ -1799,7 +2527,8 @@
       );
 
     let delta =
-      angle2 - angle1;
+      angle2 -
+      angle1;
 
     while (
       delta >
@@ -1815,46 +2544,176 @@
       delta += Math.PI;
     }
 
-    const bisectorAngle =
+    const firstBisectorAngle =
       angle1 +
       delta / 2;
 
-    if (
-      Math.abs(
-        Math.cos(
-          bisectorAngle
-        )
-      ) < 1e-12
-    ) {
-      return {
-        vertical: true,
-        x: intersectionX
-      };
-    }
+    const secondBisectorAngle =
+      firstBisectorAngle +
+      Math.PI / 2;
 
-    const visualBisectorSlope =
-      Math.tan(
-        bisectorAngle
+    const createLineFromVisualAngle =
+      angle => {
+        if (
+          Math.abs(
+            Math.cos(angle)
+          ) <
+          1e-10
+        ) {
+          return {
+            vertical: true,
+            x: intersectionX
+          };
+        }
+
+        const visualSlope =
+          Math.tan(angle);
+
+        const dataSlope =
+          visualSlope *
+          xPixelsPerUnit /
+          yPixelsPerUnit;
+
+        const dataIntercept =
+          intersectionY -
+          dataSlope *
+          intersectionX;
+
+        return {
+          vertical: false,
+          a: dataSlope,
+          b: dataIntercept
+        };
+      };
+
+    const candidates = [
+      {
+        line:
+          createLineFromVisualAngle(
+            firstBisectorAngle
+          ),
+
+        angle:
+          firstBisectorAngle
+      },
+
+      {
+        line:
+          createLineFromVisualAngle(
+            secondBisectorAngle
+          ),
+
+        angle:
+          secondBisectorAngle
+      }
+    ];
+
+    const validCandidates =
+      candidates.filter(
+        candidate =>
+          lineIntersectsAllRectangles(
+            candidate.line,
+            points,
+            ux,
+            uy
+          )
       );
 
-    const dataSlope =
-      visualBisectorSlope *
-      xPixelsPerUnit /
-      yPixelsPerUnit;
+    if (
+      validCandidates.length ===
+      1
+    ) {
+      return validCandidates[0].line;
+    }
 
-    const dataIntercept =
-      intersectionY -
-      dataSlope *
-      intersectionX;
+    if (
+      validCandidates.length ===
+      2
+    ) {
+      const xs =
+        points.map(
+          point =>
+            point[0]
+        );
 
-    return {
-      vertical: false,
-      a: dataSlope,
-      b: dataIntercept
-    };
+      const ys =
+        points.map(
+          point =>
+            point[1]
+        );
+
+      const xMean =
+        mean(xs);
+
+      const yMean =
+        mean(ys);
+
+      const denominator =
+        points.reduce(
+          (sum, point) =>
+            sum +
+            (
+              point[0] -
+              xMean
+            ) ** 2,
+          0
+        );
+
+      const trendSlope =
+        denominator
+          ? points.reduce(
+              (sum, point) =>
+                sum +
+                (
+                  point[0] -
+                  xMean
+                ) *
+                (
+                  point[1] -
+                  yMean
+                ),
+              0
+            ) /
+            denominator
+          : 0;
+
+      const visualTrendSlope =
+        trendSlope *
+        yPixelsPerUnit /
+        xPixelsPerUnit;
+
+      const trendAngle =
+        Math.atan(
+          visualTrendSlope
+        );
+
+      validCandidates.sort(
+        (
+          candidateA,
+          candidateB
+        ) =>
+          visualAngleDistance(
+            candidateA.angle,
+            trendAngle
+          ) -
+          visualAngleDistance(
+            candidateB.angle,
+            trendAngle
+          )
+      );
+
+      return validCandidates[0].line;
+    }
+
+    return null;
   }
 
-  function feasibleSlopeInterval(points, ux, uy, sign) {
+  function feasibleSlopeInterval(
+    points,
+    ux,
+    uy,
+    sign
+  ) {
     let lower =
       sign > 0
         ? 0
@@ -1865,51 +2724,67 @@
         ? Infinity
         : 0;
 
-    const epsilon = 1e-12;
+    const epsilon =
+      1e-12;
 
     const xShift =
       sign > 0
         ? 2 * ux
         : -2 * ux;
 
-    points.forEach(([xi, yi]) => {
-      points.forEach(([xj, yj]) => {
-        const numerator =
-          yi - yj - 2 * uy;
+    points.forEach(
+      ([xi, yi]) => {
+        points.forEach(
+          ([xj, yj]) => {
+            const numerator =
+              yi -
+              yj -
+              2 * uy;
 
-        const denominator =
-          xi - xj + xShift;
+            const denominator =
+              xi -
+              xj +
+              xShift;
 
-        if (
-          denominator > epsilon
-        ) {
-          lower =
-            Math.max(
-              lower,
-              numerator /
-              denominator
-            );
-        } else if (
-          denominator < -epsilon
-        ) {
-          upper =
-            Math.min(
-              upper,
-              numerator /
-              denominator
-            );
-        } else if (
-          numerator > 1e-9
-        ) {
-          lower = Infinity;
-          upper = -Infinity;
-        }
-      });
-    });
+            if (
+              denominator >
+              epsilon
+            ) {
+              lower =
+                Math.max(
+                  lower,
+                  numerator /
+                  denominator
+                );
+            } else if (
+              denominator <
+              -epsilon
+            ) {
+              upper =
+                Math.min(
+                  upper,
+                  numerator /
+                  denominator
+                );
+            } else if (
+              numerator >
+              1e-9
+            ) {
+              lower =
+                Infinity;
+
+              upper =
+                -Infinity;
+            }
+          }
+        );
+      }
+    );
 
     if (
       lower >
-      upper + 1e-9
+      upper +
+      1e-9
     ) {
       return null;
     }
@@ -1920,8 +2795,15 @@
     };
   }
 
-  function slopeBounds(points, ux, uy, theorySlope = 0) {
-    if (points.length < 2) {
+  function slopeBounds(
+    points,
+    ux,
+    uy,
+    theorySlope = 0
+  ) {
+    if (
+      points.length < 2
+    ) {
       return null;
     }
 
@@ -1941,12 +2823,18 @@
         1
       );
 
-    if (!negative && !positive) {
+    if (
+      !negative &&
+      !positive
+    ) {
       return null;
     }
 
-    let minSlope = Infinity;
-    let maxSlope = -Infinity;
+    let minSlope =
+      Infinity;
+
+    let maxSlope =
+      -Infinity;
 
     if (negative) {
       minSlope =
@@ -1977,11 +2865,17 @@
     }
 
     if (
-      !Number.isFinite(minSlope) ||
-      !Number.isFinite(maxSlope)
+      !Number.isFinite(
+        minSlope
+      ) ||
+      !Number.isFinite(
+        maxSlope
+      )
     ) {
       return {
-        status: 'unbounded',
+        status:
+          'unbounded',
+
         min: null,
         max: null,
         fit: null
@@ -2013,6 +2907,7 @@
 
     const minLine = {
       a: minSlope,
+
       b:
         (
           minRange.lower +
@@ -2022,6 +2917,7 @@
 
     const maxLine = {
       a: maxSlope,
+
       b:
         (
           maxRange.lower +
@@ -2083,7 +2979,9 @@
     const activePoints =
       points.filter(
         (_, index) =>
-          !state.linearExcluded.has(index)
+          !state.linearExcluded.has(
+            index
+          )
       );
 
     const ux =
@@ -2133,14 +3031,18 @@
         : null;
 
     if (
-      bounds?.status === 'ok' &&
+      bounds?.status ===
+      'ok' &&
       plotGeometry
     ) {
       bounds.fit =
         visualAngleBisector(
           bounds.min,
           bounds.max,
-          plotGeometry
+          plotGeometry,
+          activePoints,
+          ux,
+          uy
         );
     }
 
@@ -2148,7 +3050,8 @@
       bounds;
 
     if (
-      bounds?.status === 'ok'
+      bounds?.status ===
+      'ok'
     ) {
       $('#slope-min').textContent =
         formatNumber(
@@ -2178,20 +3081,33 @@
       }
 
       $('#line-note').textContent =
-        `${activePoints.length} von ${points.length} Datenpunkten berücksichtigt.`;
+        bounds.fit
+          ? `${activePoints.length} von ${points.length} Datenpunkten berücksichtigt. Die dargestellte Winkelhalbierende schneidet alle berücksichtigten Unsicherheitsrechtecke.`
+          : 'Keine der beiden geometrischen Winkelhalbierenden schneidet alle berücksichtigten Unsicherheitsrechtecke.';
     } else if (
-      bounds?.status === 'unbounded'
+      bounds?.status ===
+      'unbounded'
     ) {
-      $('#slope-min').textContent = '–';
-      $('#slope-max').textContent = '–';
-      $('#fit-equation').textContent = '–';
+      $('#slope-min').textContent =
+        '–';
+
+      $('#slope-max').textContent =
+        '–';
+
+      $('#fit-equation').textContent =
+        '–';
 
       $('#line-note').textContent =
         'Die x-Unsicherheiten sind so groß, dass keine endliche minimale und maximale Steigung bestimmt werden kann. Verkleinere die x-Unsicherheit oder prüfe die Messdaten.';
     } else {
-      $('#slope-min').textContent = '–';
-      $('#slope-max').textContent = '–';
-      $('#fit-equation').textContent = '–';
+      $('#slope-min').textContent =
+        '–';
+
+      $('#slope-max').textContent =
+        '–';
+
+      $('#fit-equation').textContent =
+        '–';
 
       $('#line-note').textContent =
         activePoints.length < 2
@@ -2242,27 +3158,95 @@
       return;
     }
 
-    const geometry =
-      linearPlotGeometry(
-        points,
-        ux,
-        uy
+    const W = 1000;
+    const H = 620;
+    const left = 92;
+    const right = 42;
+    const top = 35;
+    const bottom = 82;
+
+    ux =
+      Number.isFinite(ux)
+        ? ux
+        : 0;
+
+    uy =
+      Number.isFinite(uy)
+        ? uy
+        : 0;
+
+    let xmin =
+      Math.min(
+        ...points.map(
+          p =>
+            p[0] - ux
+        )
       );
 
-    const {
-      W,
-      H,
-      left,
-      right,
-      top,
-      bottom,
-      xmin,
-      xmax,
-      ymin,
-      ymax,
-      xScale,
-      yScale
-    } = geometry;
+    let xmax =
+      Math.max(
+        ...points.map(
+          p =>
+            p[0] + ux
+        )
+      );
+
+    let ymin =
+      Math.min(
+        ...points.map(
+          p =>
+            p[1] - uy
+        )
+      );
+
+    let ymax =
+      Math.max(
+        ...points.map(
+          p =>
+            p[1] + uy
+        )
+      );
+
+    const xSpanRaw =
+      xmax - xmin || 1;
+
+    const ySpanRaw =
+      ymax - ymin || 1;
+
+    xmin -=
+      xSpanRaw * .09;
+
+    xmax +=
+      xSpanRaw * .09;
+
+    ymin -=
+      ySpanRaw * .12;
+
+    ymax +=
+      ySpanRaw * .12;
+
+    const xScale =
+      value =>
+        left +
+        (value - xmin) /
+        (xmax - xmin) *
+        (
+          W -
+          left -
+          right
+        );
+
+    const yScale =
+      value =>
+        H -
+        bottom -
+        (value - ymin) /
+        (ymax - ymin) *
+        (
+          H -
+          top -
+          bottom
+        );
 
     svg.append(
       svgEl('rect', {
@@ -2272,63 +3256,84 @@
       })
     );
 
-    niceTicks(xmin, xmax).forEach(tick => {
-      const px =
-        xScale(tick);
+    niceTicks(
+      xmin,
+      xmax
+    ).forEach(
+      tick => {
+        const px =
+          xScale(tick);
 
-      svg.append(
-        svgEl('line', {
-          x1: px,
-          y1: top,
-          x2: px,
-          y2: H - bottom,
-          stroke: '#e5ebe7'
-        })
-      );
+        svg.append(
+          svgEl('line', {
+            x1: px,
+            y1: top,
+            x2: px,
+            y2: H - bottom,
+            stroke: '#e5ebe7'
+          })
+        );
 
-      svg.append(
-        svgEl(
-          'text',
-          {
-            x: px,
-            y: H - bottom + 28,
-            'text-anchor': 'middle',
-            fill: '#536058',
-            'font-size': 16
-          },
-          formatNumber(tick, 5)
-        )
-      );
-    });
+        svg.append(
+          svgEl(
+            'text',
+            {
+              x: px,
+              y:
+                H -
+                bottom +
+                28,
+              'text-anchor':
+                'middle',
+              fill: '#536058',
+              'font-size': 16
+            },
+            formatNumber(
+              tick,
+              5
+            )
+          )
+        );
+      }
+    );
 
-    niceTicks(ymin, ymax).forEach(tick => {
-      const py =
-        yScale(tick);
+    niceTicks(
+      ymin,
+      ymax
+    ).forEach(
+      tick => {
+        const py =
+          yScale(tick);
 
-      svg.append(
-        svgEl('line', {
-          x1: left,
-          y1: py,
-          x2: W - right,
-          y2: py,
-          stroke: '#e5ebe7'
-        })
-      );
+        svg.append(
+          svgEl('line', {
+            x1: left,
+            y1: py,
+            x2: W - right,
+            y2: py,
+            stroke: '#e5ebe7'
+          })
+        );
 
-      svg.append(
-        svgEl(
-          'text',
-          {
-            x: left - 13,
-            y: py + 5,
-            'text-anchor': 'end',
-            fill: '#536058',
-            'font-size': 16
-          },
-          formatNumber(tick, 5)
-        )
-      );
-    });
+        svg.append(
+          svgEl(
+            'text',
+            {
+              x: left - 13,
+              y: py + 5,
+              'text-anchor':
+                'end',
+              fill: '#536058',
+              'font-size': 16
+            },
+            formatNumber(
+              tick,
+              5
+            )
+          )
+        );
+      }
+    );
 
     svg.append(
       svgEl('line', {
@@ -2352,92 +3357,111 @@
       })
     );
 
-    points.forEach(([x, y], index) => {
-      const excluded =
-        state.linearExcluded.has(index);
+    points.forEach(
+      ([x, y], index) => {
+        const excluded =
+          state.linearExcluded.has(
+            index
+          );
 
-      const rx =
-        xScale(x - ux);
+        const rx =
+          xScale(x - ux);
 
-      const ry =
-        yScale(y + uy);
+        const ry =
+          yScale(y + uy);
 
-      const rw =
-        xScale(x + ux) -
-        rx;
+        const rw =
+          xScale(x + ux) -
+          rx;
 
-      const rh =
-        yScale(y - uy) -
-        ry;
+        const rh =
+          yScale(y - uy) -
+          ry;
 
-      svg.append(
-        svgEl('rect', {
-          x: rx,
-          y: ry,
-          width: Math.max(rw, 2),
-          height: Math.max(rh, 2),
-          fill:
-            excluded
-              ? 'rgba(173,181,175,.13)'
-              : 'rgba(5,165,53,.13)',
-          stroke:
-            excluded
-              ? '#adb5af'
-              : '#05a535',
-          'stroke-width': 1.5
-        })
-      );
+        svg.append(
+          svgEl('rect', {
+            x: rx,
+            y: ry,
+            width:
+              Math.max(
+                rw,
+                2
+              ),
+            height:
+              Math.max(
+                rh,
+                2
+              ),
+            fill:
+              excluded
+                ? 'rgba(173,181,175,.13)'
+                : 'rgba(5,165,53,.13)',
+            stroke:
+              excluded
+                ? '#adb5af'
+                : '#05a535',
+            'stroke-width': 1.5
+          })
+        );
 
-      const point =
-        svgEl('circle', {
-          cx: xScale(x),
-          cy: yScale(y),
-          r: 7,
-          fill:
-            excluded
-              ? '#adb5af'
-              : '#172019',
-          stroke: '#fff',
-          'stroke-width': 2,
-          tabindex: 0,
-          role: 'button',
-          'aria-label':
-            `Datenpunkt ${index + 1} ${excluded ? 'wieder einbeziehen' : 'ausschließen'}`,
-          style: 'cursor:pointer'
-        });
+        const point =
+          svgEl('circle', {
+            cx: xScale(x),
+            cy: yScale(y),
+            r: 7,
+            fill:
+              excluded
+                ? '#adb5af'
+                : '#172019',
+            stroke: '#fff',
+            'stroke-width': 2,
+            tabindex: 0,
+            role: 'button',
+            'aria-label':
+              `Datenpunkt ${index + 1} ${excluded ? 'wieder einbeziehen' : 'ausschließen'}`,
+            style: 'cursor:pointer'
+          });
 
-      const togglePoint = () => {
-        if (
-          state.linearExcluded.has(index)
-        ) {
-          state.linearExcluded.delete(index);
-        } else {
-          state.linearExcluded.add(index);
-        }
+        const togglePoint =
+          () => {
+            if (
+              state.linearExcluded.has(
+                index
+              )
+            ) {
+              state.linearExcluded.delete(
+                index
+              );
+            } else {
+              state.linearExcluded.add(
+                index
+              );
+            }
 
-        renderLinear();
-      };
+            renderLinear();
+          };
 
-      point.addEventListener(
-        'click',
-        togglePoint
-      );
+        point.addEventListener(
+          'click',
+          togglePoint
+        );
 
-      point.addEventListener(
-        'keydown',
-        event => {
-          if (
-            event.key === 'Enter' ||
-            event.key === ' '
-          ) {
-            event.preventDefault();
-            togglePoint();
+        point.addEventListener(
+          'keydown',
+          event => {
+            if (
+              event.key === 'Enter' ||
+              event.key === ' '
+            ) {
+              event.preventDefault();
+              togglePoint();
+            }
           }
-        }
-      );
+        );
 
-      svg.append(point);
-    });
+        svg.append(point);
+      }
+    );
 
     const drawLine = (
       line,
@@ -2449,7 +3473,9 @@
 
       if (
         line.vertical &&
-        Number.isFinite(line.x)
+        Number.isFinite(
+          line.x
+        )
       ) {
         const px =
           xScale(line.x);
@@ -2461,54 +3487,80 @@
           y2: yScale(ymax),
           stroke: color,
           'stroke-width': width,
-          'clip-path': 'url(#plot-clip)'
+          'clip-path':
+            'url(#plot-clip)'
         };
 
         if (dash) {
-          attrs['stroke-dasharray'] = dash;
+          attrs[
+            'stroke-dasharray'
+          ] = dash;
         }
 
         svg.append(
-          svgEl('line', attrs)
+          svgEl(
+            'line',
+            attrs
+          )
         );
 
         return;
       }
 
       if (
-        !Number.isFinite(line.a) ||
-        !Number.isFinite(line.b)
+        !Number.isFinite(
+          line.a
+        ) ||
+        !Number.isFinite(
+          line.b
+        )
       ) {
         return;
       }
 
-      const x1 = xmin;
-      const x2 = xmax;
+      const x1 =
+        xmin;
+
+      const x2 =
+        xmax;
 
       const y1 =
-        line.a * x1 +
+        line.a *
+        x1 +
         line.b;
 
       const y2 =
-        line.a * x2 +
+        line.a *
+        x2 +
         line.b;
 
       const attrs = {
-        x1: xScale(x1),
-        y1: yScale(y1),
-        x2: xScale(x2),
-        y2: yScale(y2),
+        x1:
+          xScale(x1),
+        y1:
+          yScale(y1),
+        x2:
+          xScale(x2),
+        y2:
+          yScale(y2),
         stroke: color,
-        'stroke-width': width,
-        'clip-path': 'url(#plot-clip)'
+        'stroke-width':
+          width,
+        'clip-path':
+          'url(#plot-clip)'
       };
 
       if (dash) {
-        attrs['stroke-dasharray'] = dash;
+        attrs[
+          'stroke-dasharray'
+        ] = dash;
       }
 
       svg.append(
-        svgEl('line', attrs)
+        svgEl(
+          'line',
+          attrs
+        )
       );
     };
 
@@ -2527,8 +3579,14 @@
       svgEl('rect', {
         x: left,
         y: top,
-        width: W - left - right,
-        height: H - top - bottom
+        width:
+          W -
+          left -
+          right,
+        height:
+          H -
+          top -
+          bottom
       })
     );
 
@@ -2555,7 +3613,8 @@
     }
 
     if (
-      bounds?.status === 'ok' &&
+      bounds?.status ===
+      'ok' &&
       $('#show-bounds').checked
     ) {
       drawLine(
@@ -2574,7 +3633,8 @@
     }
 
     if (
-      bounds?.status === 'ok' &&
+      bounds?.status ===
+      'ok' &&
       $('#show-fit').checked
     ) {
       drawLine(
@@ -2588,9 +3648,15 @@
       svgEl(
         'text',
         {
-          x: (left + W - right) / 2,
+          x:
+            (
+              left +
+              W -
+              right
+            ) / 2,
           y: H - 24,
-          'text-anchor': 'middle',
+          'text-anchor':
+            'middle',
           fill: '#172019',
           'font-size': 19,
           'font-weight': 600
@@ -2604,8 +3670,14 @@
         'text',
         {
           x: 22,
-          y: (top + H - bottom) / 2,
-          'text-anchor': 'middle',
+          y:
+            (
+              top +
+              H -
+              bottom
+            ) / 2,
+          'text-anchor':
+            'middle',
           fill: '#172019',
           'font-size': 19,
           'font-weight': 600,
@@ -2620,17 +3692,30 @@
 
   function setLinearExample(id) {
     if (id === 'random') {
-      return openRandomDialog('linear');
+      return openRandomDialog(
+        'linear'
+      );
     }
 
     const examples = {
       ohm: {
-        x: ['Spannung', 'U', 'V'],
-        y: ['Stromstärke', 'I', 'mA'],
+        x: [
+          'Spannung',
+          'U',
+          'V'
+        ],
+
+        y: [
+          'Stromstärke',
+          'I',
+          'mA'
+        ],
+
         ux: .08,
         uy: .8,
         a: 10,
         b: 0,
+
         values: [
           [.5, 5.2],
           [1, 10.4],
@@ -2642,12 +3727,23 @@
       },
 
       hooke: {
-        x: ['Kraft', 'F', 'N'],
-        y: ['Dehnung', 's', 'cm'],
+        x: [
+          'Kraft',
+          'F',
+          'N'
+        ],
+
+        y: [
+          'Dehnung',
+          's',
+          'cm'
+        ],
+
         ux: .05,
         uy: .15,
         a: 2.4,
         b: .2,
+
         values: [
           [.5, 1.3],
           [1, 2.65],
@@ -2659,12 +3755,23 @@
       },
 
       motion: {
-        x: ['Zeit', 't', 's'],
-        y: ['Strecke', 's', 'm'],
+        x: [
+          'Zeit',
+          't',
+          's'
+        ],
+
+        y: [
+          'Strecke',
+          's',
+          'm'
+        ],
+
         ux: .1,
         uy: .25,
         a: 1.8,
         b: .3,
+
         values: [
           [0, .35],
           [1, 2.0],
@@ -2682,30 +3789,78 @@
     if (!data) return;
 
     [
-      ['#x-name', data.x[0]],
-      ['#x-symbol', data.x[1]],
-      ['#x-unit', data.x[2]],
-      ['#y-name', data.y[0]],
-      ['#y-symbol', data.y[1]],
-      ['#y-unit', data.y[2]],
-      ['#x-uncertainty', formatNumber(data.ux)],
-      ['#y-uncertainty', formatNumber(data.uy)],
-      ['#theory-a', formatNumber(data.a)],
-      ['#theory-b', formatNumber(data.b)]
-    ].forEach(([selector, value]) => {
-      $(selector).value = value;
-    });
+      [
+        '#x-name',
+        data.x[0]
+      ],
+      [
+        '#x-symbol',
+        data.x[1]
+      ],
+      [
+        '#x-unit',
+        data.x[2]
+      ],
+      [
+        '#y-name',
+        data.y[0]
+      ],
+      [
+        '#y-symbol',
+        data.y[1]
+      ],
+      [
+        '#y-unit',
+        data.y[2]
+      ],
+      [
+        '#x-uncertainty',
+        formatNumber(data.ux)
+      ],
+      [
+        '#y-uncertainty',
+        formatNumber(data.uy)
+      ],
+      [
+        '#theory-a',
+        formatNumber(data.a)
+      ],
+      [
+        '#theory-b',
+        formatNumber(data.b)
+      ]
+    ].forEach(
+      ([selector, value]) =>
+        $(selector).value =
+          value
+    );
 
     [
-      ['#x-uncertainty-range', data.ux],
-      ['#y-uncertainty-range', data.uy],
-      ['#theory-a-range', data.a],
-      ['#theory-b-range', data.b]
-    ].forEach(([selector, value]) => {
-      $(selector).value = String(value);
-    });
+      [
+        '#x-uncertainty-range',
+        data.ux
+      ],
+      [
+        '#y-uncertainty-range',
+        data.uy
+      ],
+      [
+        '#theory-a-range',
+        data.a
+      ],
+      [
+        '#theory-b-range',
+        data.b
+      ]
+    ].forEach(
+      ([selector, value]) =>
+        $(selector).value =
+          String(value)
+    );
 
-    state.linear = data.values;
+    state.linear =
+      data.values;
+
     state.linearExcluded.clear();
 
     $('#linear-paste').value =
@@ -2725,50 +3880,101 @@
   function setCompareExample(id) {
     const examples = {
       overlap: {
-        a: ['Messreihe A', 'T₁', 's', 2.04, .06],
-        b: ['Messreihe B', 'T₂', 's', 2.13, .08]
+        a: [
+          'Messreihe A',
+          'T₁',
+          's',
+          2.04,
+          .06
+        ],
+
+        b: [
+          'Messreihe B',
+          'T₂',
+          's',
+          2.13,
+          .08
+        ]
       },
 
       separate: {
-        a: ['Messreihe A', 'l₁', 'cm', 12.4, .15],
-        b: ['Messreihe B', 'l₂', 'cm', 13.1, .18]
+        a: [
+          'Messreihe A',
+          'l₁',
+          'cm',
+          12.4,
+          .15
+        ],
+
+        b: [
+          'Messreihe B',
+          'l₂',
+          'cm',
+          13.1,
+          .18
+        ]
       },
 
       precision: {
-        a: ['Messreihe A', 'U₁', 'V', 5, .5],
-        b: ['Messreihe B', 'U₂', 'V', 5, .12]
+        a: [
+          'Messreihe A',
+          'U₁',
+          'V',
+          5,
+          .5
+        ],
+
+        b: [
+          'Messreihe B',
+          'U₂',
+          'V',
+          5,
+          .12
+        ]
       }
     };
 
-    const data = examples[id];
+    const data =
+      examples[id];
 
     if (!data) return;
 
-    ['a', 'b'].forEach(key => {
-      const [
-        label,
-        symbol,
-        unit,
-        value,
-        uncertainty
-      ] = data[key];
+    ['a', 'b'].forEach(
+      key => {
+        const [
+          label,
+          symbol,
+          unit,
+          value,
+          uncertainty
+        ] = data[key];
 
-      $(`#compare-${key}-label`).value = label;
-      $(`#compare-${key}-symbol`).value = symbol;
-      $(`#compare-${key}-unit`).value = unit;
+        $(`#compare-${key}-label`).value =
+          label;
 
-      $(`#compare-${key}-value`).value =
-        formatNumber(value);
+        $(`#compare-${key}-symbol`).value =
+          symbol;
 
-      $(`#compare-${key}-u`).value =
-        formatNumber(uncertainty);
+        $(`#compare-${key}-unit`).value =
+          unit;
 
-      $(`#compare-${key}-value-range`).value =
-        String(value);
+        $(`#compare-${key}-value`).value =
+          formatNumber(value);
 
-      $(`#compare-${key}-u-range`).value =
-        String(uncertainty);
-    });
+        $(`#compare-${key}-u`).value =
+          formatNumber(
+            uncertainty
+          );
+
+        $(`#compare-${key}-value-range`).value =
+          String(value);
+
+        $(`#compare-${key}-u-range`).value =
+          String(
+            uncertainty
+          );
+      }
+    );
 
     renderCompare();
   }
@@ -2781,7 +3987,8 @@
           ? linearExamples
           : compareExamples;
 
-    $('#example-title').textContent =
+    $('#example-title')
+      .textContent =
       mode === 'series'
         ? 'Messreihen'
         : mode === 'linear'
@@ -2793,43 +4000,70 @@
 
     box.innerHTML = '';
 
-    options.forEach(option => {
-      const button =
-        document.createElement('button');
+    options.forEach(
+      option => {
+        const button =
+          document.createElement(
+            'button'
+          );
 
-      button.type = 'button';
-      button.className = 'example-option';
+        button.type =
+          'button';
 
-      button.innerHTML =
-        `<strong>${option.title}</strong><span>${option.text}</span>`;
+        button.className =
+          'example-option';
 
-      button.addEventListener('click', () => {
-        $('#example-dialog').close();
+        button.innerHTML =
+          `<strong>${option.title}</strong><span>${option.text}</span>`;
 
-        if (mode === 'series') {
-          setSeriesExample(option.id);
-        } else if (mode === 'linear') {
-          setLinearExample(option.id);
-        } else {
-          setCompareExample(option.id);
-        }
-      });
+        button.addEventListener(
+          'click',
+          () => {
+            $('#example-dialog')
+              .close();
 
-      box.appendChild(button);
-    });
+            if (
+              mode === 'series'
+            ) {
+              setSeriesExample(
+                option.id
+              );
+            } else if (
+              mode === 'linear'
+            ) {
+              setLinearExample(
+                option.id
+              );
+            } else {
+              setCompareExample(
+                option.id
+              );
+            }
+          }
+        );
 
-    $('#example-dialog').showModal();
+        box.appendChild(
+          button
+        );
+      }
+    );
+
+    $('#example-dialog')
+      .showModal();
   }
 
   function openRandomDialog(mode) {
-    state.randomMode = mode;
+    state.randomMode =
+      mode;
 
-    $('#random-title').textContent =
+    $('#random-title')
+      .textContent =
       mode === 'series'
         ? 'Messreihe erzeugen'
         : 'Lineare Daten erzeugen';
 
-    $('#random-fields').innerHTML =
+    $('#random-fields')
+      .innerHTML =
       mode === 'series'
         ? `<div class="slider-field"><label>Anzahl<input id="random-n" type="text" inputmode="numeric" value="12"></label><input id="random-n-range" type="range" min="3" max="50" value="12" step="1"></div><div class="slider-field"><label>Mittelwert<input id="random-mean" type="text" inputmode="decimal" value="10"></label><input id="random-mean-range" type="range" min="-50" max="50" value="10" step="0.1"></div><div class="slider-field"><label>Streuung σ<input id="random-spread" type="text" inputmode="decimal" value="0,3"></label><input id="random-spread-range" type="range" min="0" max="10" value="0.3" step="0.05"></div>`
         : `<div class="slider-field"><label>Anzahl<input id="random-n" type="text" inputmode="numeric" value="10"></label><input id="random-n-range" type="range" min="3" max="50" value="10" step="1"></div><div class="slider-field"><label>Steigung a<input id="random-a" type="text" inputmode="decimal" value="2"></label><input id="random-a-range" type="range" min="-20" max="20" value="2" step="0.1"></div><div class="slider-field"><label>Abschnitt b<input id="random-b" type="text" inputmode="decimal" value="0,5"></label><input id="random-b-range" type="range" min="-20" max="20" value="0.5" step="0.1"></div><div class="slider-field"><label>Streuung y<input id="random-spread" type="text" inputmode="decimal" value="0,25"></label><input id="random-spread-range" type="range" min="0" max="10" value="0.25" step="0.05"></div><div class="slider-field"><label>x-Unsicherheit<input id="random-ux" type="text" inputmode="decimal" value="0,1"></label><input id="random-ux-range" type="range" min="0" max="5" value="0.1" step="0.01"></div><div class="slider-field"><label>y-Unsicherheit<input id="random-uy" type="text" inputmode="decimal" value="0,3"></label><input id="random-uy-range" type="range" min="0" max="10" value="0.3" step="0.01"></div>`;
@@ -2840,7 +4074,9 @@
       () => {}
     );
 
-    if (mode === 'series') {
+    if (
+      mode === 'series'
+    ) {
       bindSliderPair(
         '#random-mean',
         '#random-mean-range',
@@ -2884,7 +4120,8 @@
       );
     }
 
-    $('#random-dialog').showModal();
+    $('#random-dialog')
+      .showModal();
   }
 
   function generateRandom() {
@@ -2901,7 +4138,10 @@
           : 100
       );
 
-    if (state.randomMode === 'series') {
+    if (
+      state.randomMode ===
+      'series'
+    ) {
       const center =
         parseNumber(
           $('#random-mean').value
@@ -2925,7 +4165,9 @@
 
       state.series =
         Array.from(
-          { length: n },
+          {
+            length: n
+          },
           () =>
             center +
             gaussian() *
@@ -2934,9 +4176,14 @@
 
       state.excluded.clear();
 
-      $('#series-name').value = 'Messgröße';
-      $('#series-symbol').value = 'x';
-      $('#series-unit').value = '';
+      $('#series-name').value =
+        'Messgröße';
+
+      $('#series-symbol').value =
+        'x';
+
+      $('#series-unit').value =
+        '';
 
       $('#series-paste').value =
         state.series
@@ -3001,14 +4248,19 @@
 
       state.linear =
         Array.from(
-          { length: n },
+          {
+            length: n
+          },
           (_, i) => {
             const x =
               n === 1
                 ? 0
                 : i *
                   10 /
-                  (n - 1);
+                  (
+                    n -
+                    1
+                  );
 
             return [
               x,
@@ -3022,13 +4274,23 @@
 
       state.linearExcluded.clear();
 
-      $('#x-name').value = 'x-Größe';
-      $('#x-symbol').value = 'x';
-      $('#x-unit').value = '';
+      $('#x-name').value =
+        'x-Größe';
 
-      $('#y-name').value = 'y-Größe';
-      $('#y-symbol').value = 'y';
-      $('#y-unit').value = '';
+      $('#x-symbol').value =
+        'x';
+
+      $('#x-unit').value =
+        '';
+
+      $('#y-name').value =
+        'y-Größe';
+
+      $('#y-symbol').value =
+        'y';
+
+      $('#y-unit').value =
+        '';
 
       $('#x-uncertainty').value =
         formatNumber(ux);
@@ -3074,7 +4336,8 @@
       renderLinear();
     }
 
-    $('#random-dialog').close();
+    $('#random-dialog')
+      .close();
   }
 
   function download(name, content, type) {
@@ -3085,22 +4348,32 @@
       );
 
     const url =
-      URL.createObjectURL(blob);
+      URL.createObjectURL(
+        blob
+      );
 
     const link =
-      document.createElement('a');
+      document.createElement(
+        'a'
+      );
 
-    link.href = url;
-    link.download = name;
+    link.href =
+      url;
 
-    document.body.appendChild(link);
+    link.download =
+      name;
+
+    document.body
+      .appendChild(link);
 
     link.click();
     link.remove();
 
     setTimeout(
       () =>
-        URL.revokeObjectURL(url),
+        URL.revokeObjectURL(
+          url
+        ),
       500
     );
   }
@@ -3133,7 +4406,9 @@
 
     const xml =
       new XMLSerializer()
-        .serializeToString(clone);
+        .serializeToString(
+          clone
+        );
 
     const blob =
       new Blob(
@@ -3145,97 +4420,126 @@
       );
 
     const url =
-      URL.createObjectURL(blob);
+      URL.createObjectURL(
+        blob
+      );
 
     const image =
       new Image();
 
-    image.onload = () => {
-      const canvas =
-        document.createElement('canvas');
+    image.onload =
+      () => {
+        const canvas =
+          document.createElement(
+            'canvas'
+          );
 
-      canvas.width = 1400;
+        canvas.width =
+          1400;
 
-      canvas.height =
-        Math.round(
-          1400 *
-          vb.height /
-          vb.width
+        canvas.height =
+          Math.round(
+            1400 *
+            vb.height /
+            vb.width
+          );
+
+        const ctx =
+          canvas.getContext(
+            '2d'
+          );
+
+        ctx.fillStyle =
+          '#fff';
+
+        ctx.fillRect(
+          0,
+          0,
+          canvas.width,
+          canvas.height
         );
 
-      const ctx =
-        canvas.getContext('2d');
+        ctx.drawImage(
+          image,
+          0,
+          0,
+          canvas.width,
+          canvas.height
+        );
 
-      ctx.fillStyle = '#fff';
+        URL.revokeObjectURL(
+          url
+        );
 
-      ctx.fillRect(
-        0,
-        0,
-        canvas.width,
-        canvas.height
-      );
+        canvas.toBlob(
+          png => {
+            const pngUrl =
+              URL.createObjectURL(
+                png
+              );
 
-      ctx.drawImage(
-        image,
-        0,
-        0,
-        canvas.width,
-        canvas.height
-      );
+            const link =
+              document.createElement(
+                'a'
+              );
 
-      URL.revokeObjectURL(url);
+            link.href =
+              pngUrl;
 
-      canvas.toBlob(
-        png => {
-          const pngUrl =
-            URL.createObjectURL(png);
+            link.download =
+              filename;
 
-          const link =
-            document.createElement('a');
+            link.click();
 
-          link.href = pngUrl;
-          link.download = filename;
+            setTimeout(
+              () =>
+                URL.revokeObjectURL(
+                  pngUrl
+                ),
+              500
+            );
+          },
+          'image/png'
+        );
+      };
 
-          link.click();
+    image.onerror =
+      () => {
+        URL.revokeObjectURL(
+          url
+        );
 
-          setTimeout(
-            () =>
-              URL.revokeObjectURL(pngUrl),
-            500
-          );
-        },
-        'image/png'
-      );
-    };
+        toast(
+          'PNG konnte nicht erzeugt werden.'
+        );
+      };
 
-    image.onerror = () => {
-      URL.revokeObjectURL(url);
-
-      toast(
-        'PNG konnte nicht erzeugt werden.'
-      );
-    };
-
-    image.src = url;
+    image.src =
+      url;
   }
 
   function seriesCsv() {
     const symbol =
-      $('#series-symbol').value.trim() ||
+      $('#series-symbol')
+        .value
+        .trim() ||
       'x';
 
     const unit =
-      $('#series-unit').value.trim();
+      $('#series-unit')
+        .value
+        .trim();
 
     const lines = [
       `Nr.;${symbol}${unit ? ` [${unit}]` : ''}`
     ];
 
-    state.series.forEach((value, i) => {
-      lines.push(
-        `${i + 1};${formatNumber(value)}`
-      );
-    });
+    state.series.forEach(
+      (value, i) =>
+        lines.push(
+          `${i + 1};${formatNumber(value)}`
+        )
+    );
 
     download(
       'messreihe.csv',
@@ -3247,30 +4551,39 @@
 
   function linearCsv() {
     const xs =
-      $('#x-symbol').value.trim() ||
+      $('#x-symbol')
+        .value
+        .trim() ||
       'x';
 
     const xu =
-      $('#x-unit').value.trim();
+      $('#x-unit')
+        .value
+        .trim();
 
     const ys =
-      $('#y-symbol').value.trim() ||
+      $('#y-symbol')
+        .value
+        .trim() ||
       'y';
 
     const yu =
-      $('#y-unit').value.trim();
+      $('#y-unit')
+        .value
+        .trim();
 
     const lines = [
       `${xs}${xu ? ` [${xu}]` : ''};${ys}${yu ? ` [${yu}]` : ''}`
     ];
 
-    state.linear.forEach(pair => {
-      lines.push(
-        pair
-          .map(formatNumber)
-          .join(';')
-      );
-    });
+    state.linear.forEach(
+      pair =>
+        lines.push(
+          pair
+            .map(formatNumber)
+            .join(';')
+        )
+    );
 
     download(
       'lineare-messdaten.csv',
@@ -3286,82 +4599,115 @@
       routeFromHash
     );
 
-    $$('.collapse-toggle').forEach(button => {
-      button.addEventListener('click', () => {
-        const content =
-          document.getElementById(
-            button.dataset.collapseTarget
-          );
+    $$('.collapse-toggle')
+      .forEach(
+        button =>
+          button.addEventListener(
+            'click',
+            () => {
+              const content =
+                document.getElementById(
+                  button.dataset.collapseTarget
+                );
 
-        const expanded =
-          button.getAttribute(
-            'aria-expanded'
-          ) === 'true';
+              const expanded =
+                button.getAttribute(
+                  'aria-expanded'
+                ) === 'true';
 
-        button.setAttribute(
-          'aria-expanded',
-          expanded ? 'false' : 'true'
-        );
+              button.setAttribute(
+                'aria-expanded',
+                expanded
+                  ? 'false'
+                  : 'true'
+              );
 
-        button.firstChild.textContent =
-          expanded
-            ? 'Daten ausklappen'
-            : 'Daten einklappen';
+              button.firstChild.textContent =
+                expanded
+                  ? 'Daten ausklappen'
+                  : 'Daten einklappen';
 
-        content.hidden = expanded;
-      });
-    });
+              content.hidden =
+                expanded;
+            }
+          )
+      );
 
-    $$('.method-button').forEach(button => {
-      button.addEventListener('click', event => {
-        if (
-          event.target.closest('.help-dot')
-        ) {
-          return;
-        }
+    $$('.method-button')
+      .forEach(
+        button =>
+          button.addEventListener(
+            'click',
+            event => {
+              if (
+                event.target.closest(
+                  '.help-dot'
+                )
+              ) {
+                return;
+              }
 
-        activateMethod(
-          button.dataset.method
-        );
-      });
-    });
+              activateMethod(
+                button.dataset.method
+              );
+            }
+          )
+      );
 
-    $$('.help-dot').forEach(button => {
-      button.addEventListener('click', event => {
-        event.stopPropagation();
+    $$('.help-dot')
+      .forEach(
+        button =>
+          button.addEventListener(
+            'click',
+            event => {
+              event.stopPropagation();
 
-        const [title, text] =
-          help[button.dataset.help];
+              const [
+                title,
+                text
+              ] =
+                help[
+                  button.dataset.help
+                ];
 
-        $('#help-title').textContent = title;
+              $('#help-title')
+                .textContent =
+                title;
 
-        $('#help-content').innerHTML =
-          `<p>${text}</p>`;
+              $('#help-content')
+                .innerHTML =
+                `<p>${text}</p>`;
 
-        $('#help-dialog').showModal();
-      });
-    });
+              $('#help-dialog')
+                .showModal();
+            }
+          )
+      );
 
     [
       '#series-name',
       '#series-symbol',
       '#series-unit'
-    ].forEach(selector => {
-      $(selector).addEventListener(
-        'input',
-        renderSeries
-      );
-    });
-
-    $('#middle-percent').addEventListener(
-      'input',
-      () => {
-        $('#middle-output').textContent =
-          `${$('#middle-percent').value} %`;
-
-        renderSeries();
-      }
+    ].forEach(
+      selector =>
+        $(selector)
+          .addEventListener(
+            'input',
+            renderSeries
+          )
     );
+
+    $('#middle-percent')
+      .addEventListener(
+        'input',
+        () => {
+          $('#middle-output')
+            .textContent =
+            `${$('#middle-percent').value} %`;
+
+          renderSeries();
+        }
+      );
 
     bindSliderPair(
       '#known-uncertainty',
@@ -3371,144 +4717,186 @@
 
     $$(
       'input[name="extreme-mode"]'
-    ).forEach(input => {
-      input.addEventListener(
-        'change',
-        () => {
-          state.extremeMode =
-            input.value;
+    ).forEach(
+      input =>
+        input.addEventListener(
+          'change',
+          () => {
+            state.extremeMode =
+              input.value;
 
+            renderSeries();
+          }
+        )
+    );
+
+    $('#series-apply')
+      .addEventListener(
+        'click',
+        () => {
+          const text =
+            $('#series-paste').value;
+
+          const parsed =
+            parseTableText(text);
+
+          if (
+            parsed.headers.length > 1 &&
+            parsed.rows.length > 1
+          ) {
+            state.seriesImport =
+              parsed;
+
+            updateColumnSelects(
+              parsed,
+              [
+                '#series-column'
+              ]
+            );
+
+            $('#series-import-map')
+              .hidden = false;
+
+            return toast(
+              'Mehrere Spalten erkannt – bitte eine Spalte auswählen.'
+            );
+          }
+
+          const values =
+            parseSeriesText(text);
+
+          if (!values.length) {
+            return toast(
+              'Keine Messwerte erkannt.'
+            );
+          }
+
+          state.series =
+            values;
+
+          state.excluded.clear();
+
+          renderSeriesTable();
           renderSeries();
         }
       );
-    });
 
-    $('#series-apply').addEventListener('click', () => {
-      const text =
-        $('#series-paste').value;
+    $('#series-add-row')
+      .addEventListener(
+        'click',
+        () => {
+          state.series.push(
+            state.series.at(-1) ??
+            0
+          );
 
-      const parsed =
-        parseTableText(text);
-
-      if (
-        parsed.headers.length > 1 &&
-        parsed.rows.length > 1
-      ) {
-        state.seriesImport = parsed;
-
-        updateColumnSelects(
-          parsed,
-          ['#series-column']
-        );
-
-        $('#series-import-map').hidden = false;
-
-        return toast(
-          'Mehrere Spalten erkannt – bitte eine Spalte auswählen.'
-        );
-      }
-
-      const values =
-        parseSeriesText(text);
-
-      if (!values.length) {
-        return toast(
-          'Keine Messwerte erkannt.'
-        );
-      }
-
-      state.series = values;
-      state.excluded.clear();
-
-      renderSeriesTable();
-      renderSeries();
-    });
-
-    $('#series-add-row').addEventListener('click', () => {
-      state.series.push(
-        state.series.at(-1) ?? 0
+          renderSeriesTable();
+          renderSeries();
+        }
       );
 
-      renderSeriesTable();
-      renderSeries();
-    });
-
-    $('#series-file').addEventListener(
-      'change',
-      event =>
-        handleFile(
-          event.target.files[0],
-          'series'
-        )
-    );
-
-    $('#series-use-column').addEventListener('click', () => {
-      const col =
-        Number(
-          $('#series-column').value
-        );
-
-      const values =
-        state.seriesImport.rows
-          .map(row => row[col])
-          .filter(Number.isFinite);
-
-      if (!values.length) {
-        return toast(
-          'Diese Spalte enthält keine Zahlen.'
-        );
-      }
-
-      state.series = values;
-      state.excluded.clear();
-
-      applyMetadataFromHeader(
-        state.seriesImport.headers[col],
-        'series'
+    $('#series-file')
+      .addEventListener(
+        'change',
+        event =>
+          handleFile(
+            event.target.files[0],
+            'series'
+          )
       );
 
-      $('#series-import-map').hidden = true;
+    $('#series-use-column')
+      .addEventListener(
+        'click',
+        () => {
+          const col =
+            Number(
+              $('#series-column').value
+            );
 
-      renderSeriesTable();
-      renderSeries();
-    });
+          const values =
+            state.seriesImport.rows
+              .map(
+                row =>
+                  row[col]
+              )
+              .filter(
+                Number.isFinite
+              );
 
-    $('#series-example-button').addEventListener(
-      'click',
-      () =>
-        openExamples('series')
-    );
+          if (!values.length) {
+            return toast(
+              'Diese Spalte enthält keine Zahlen.'
+            );
+          }
 
-    $('#compare-methods').addEventListener('click', () => {
-      $('#method-comparison').hidden = false;
+          state.series =
+            values;
 
-      renderMethodComparison();
+          state.excluded.clear();
 
-      $('#method-comparison').scrollIntoView({
-        behavior: 'smooth',
-        block: 'nearest'
-      });
-    });
+          applyMetadataFromHeader(
+            state.seriesImport.headers[col],
+            'series'
+          );
 
-    $('#close-method-comparison').addEventListener(
-      'click',
-      () =>
-        $('#method-comparison').hidden = true
-    );
+          $('#series-import-map')
+            .hidden = true;
 
-    $('#series-png').addEventListener(
-      'click',
-      () =>
-        exportSvgPng(
-          $('#series-chart'),
-          'messreihe.png'
-        )
-    );
+          renderSeriesTable();
+          renderSeries();
+        }
+      );
 
-    $('#series-csv').addEventListener(
-      'click',
-      seriesCsv
-    );
+    $('#series-example-button')
+      .addEventListener(
+        'click',
+        () =>
+          openExamples(
+            'series'
+          )
+      );
+
+    $('#compare-methods')
+      .addEventListener(
+        'click',
+        () => {
+          $('#method-comparison')
+            .hidden = false;
+
+          renderMethodComparison();
+
+          $('#method-comparison')
+            .scrollIntoView({
+              behavior: 'smooth',
+              block: 'nearest'
+            });
+        }
+      );
+
+    $('#close-method-comparison')
+      .addEventListener(
+        'click',
+        () =>
+          $('#method-comparison')
+            .hidden = true
+      );
+
+    $('#series-png')
+      .addEventListener(
+        'click',
+        () =>
+          exportSvgPng(
+            $('#series-chart'),
+            'messreihe.png'
+          )
+      );
+
+    $('#series-csv')
+      .addEventListener(
+        'click',
+        seriesCsv
+      );
 
     [
       '#compare-a-label',
@@ -3517,88 +4905,112 @@
       '#compare-b-label',
       '#compare-b-symbol',
       '#compare-b-unit'
-    ].forEach(selector => {
-      $(selector).addEventListener(
+    ].forEach(
+      selector =>
+        $(selector)
+          .addEventListener(
+            'input',
+            renderCompare
+          )
+    );
+
+    ['a', 'b'].forEach(
+      id => {
+        bindSliderPair(
+          `#compare-${id}-value`,
+          `#compare-${id}-value-range`,
+          renderCompare
+        );
+
+        bindSliderPair(
+          `#compare-${id}-u`,
+          `#compare-${id}-u-range`,
+          renderCompare
+        );
+      }
+    );
+
+    $$('.use-series')
+      .forEach(
+        button =>
+          button.addEventListener(
+            'click',
+            () => {
+              const r =
+                state.currentSeriesResult;
+
+              if (
+                !r ||
+                !Number.isFinite(
+                  r.uncertainty
+                )
+              ) {
+                return toast(
+                  'Zuerst eine Messreihe auswerten.'
+                );
+              }
+
+              const id =
+                button.dataset.target;
+
+              $(`#compare-${id}-label`).value =
+                $('#series-name').value;
+
+              $(`#compare-${id}-symbol`).value =
+                $('#series-symbol').value;
+
+              $(`#compare-${id}-unit`).value =
+                $('#series-unit').value;
+
+              $(`#compare-${id}-value`).value =
+                formatNumber(
+                  r.center
+                );
+
+              $(`#compare-${id}-u`).value =
+                formatNumber(
+                  r.uncertainty
+                );
+
+              $(`#compare-${id}-value-range`).value =
+                String(
+                  r.center
+                );
+
+              $(`#compare-${id}-u-range`).value =
+                String(
+                  r.uncertainty
+                );
+
+              renderCompare();
+            }
+          )
+      );
+
+    $('#compare-reference')
+      .addEventListener(
         'input',
         renderCompare
       );
-    });
 
-    ['a', 'b'].forEach(id => {
-      bindSliderPair(
-        `#compare-${id}-value`,
-        `#compare-${id}-value-range`,
-        renderCompare
+    $('#compare-example-button')
+      .addEventListener(
+        'click',
+        () =>
+          openExamples(
+            'compare'
+          )
       );
 
-      bindSliderPair(
-        `#compare-${id}-u`,
-        `#compare-${id}-u-range`,
-        renderCompare
+    $('#compare-png')
+      .addEventListener(
+        'click',
+        () =>
+          exportSvgPng(
+            $('#compare-chart'),
+            'messergebnisse-vergleich.png'
+          )
       );
-    });
-
-    $$('.use-series').forEach(button => {
-      button.addEventListener('click', () => {
-        const r =
-          state.currentSeriesResult;
-
-        if (
-          !r ||
-          !Number.isFinite(r.uncertainty)
-        ) {
-          return toast(
-            'Zuerst eine Messreihe auswerten.'
-          );
-        }
-
-        const id =
-          button.dataset.target;
-
-        $(`#compare-${id}-label`).value =
-          $('#series-name').value;
-
-        $(`#compare-${id}-symbol`).value =
-          $('#series-symbol').value;
-
-        $(`#compare-${id}-unit`).value =
-          $('#series-unit').value;
-
-        $(`#compare-${id}-value`).value =
-          formatNumber(r.center);
-
-        $(`#compare-${id}-u`).value =
-          formatNumber(r.uncertainty);
-
-        $(`#compare-${id}-value-range`).value =
-          String(r.center);
-
-        $(`#compare-${id}-u-range`).value =
-          String(r.uncertainty);
-
-        renderCompare();
-      });
-    });
-
-    $('#compare-reference').addEventListener(
-      'input',
-      renderCompare
-    );
-
-    $('#compare-example-button').addEventListener(
-      'click',
-      () =>
-        openExamples('compare')
-    );
-
-    $('#compare-png').addEventListener(
-      'click',
-      () =>
-        exportSvgPng(
-          $('#compare-chart'),
-          'messergebnisse-vergleich.png'
-        )
-    );
 
     [
       '#x-name',
@@ -3607,12 +5019,14 @@
       '#y-name',
       '#y-symbol',
       '#y-unit'
-    ].forEach(selector => {
-      $(selector).addEventListener(
-        'input',
-        renderLinear
-      );
-    });
+    ].forEach(
+      selector =>
+        $(selector)
+          .addEventListener(
+            'input',
+            renderLinear
+          )
+    );
 
     bindSliderPair(
       '#x-uncertainty',
@@ -3642,169 +5056,201 @@
       '#show-theory',
       '#show-bounds',
       '#show-fit'
-    ].forEach(selector => {
-      $(selector).addEventListener(
+    ].forEach(
+      selector =>
+        $(selector)
+          .addEventListener(
+            'change',
+            renderLinear
+          )
+    );
+
+    $('#linear-apply')
+      .addEventListener(
+        'click',
+        () => {
+          const parsed =
+            parseTableText(
+              $('#linear-paste').value
+            );
+
+          const pairs =
+            parsed.rows
+              .map(
+                row => [
+                  row[0],
+                  row[1]
+                ]
+              )
+              .filter(
+                pair =>
+                  pair.every(
+                    Number.isFinite
+                  )
+              );
+
+          if (!pairs.length) {
+            return toast(
+              'Keine Datenpaare erkannt.'
+            );
+          }
+
+          state.linear =
+            pairs;
+
+          state.linearExcluded.clear();
+
+          renderLinearTable();
+          renderLinear();
+        }
+      );
+
+    $('#linear-add-row')
+      .addEventListener(
+        'click',
+        () => {
+          const last =
+            state.linear.at(-1) ||
+            [0, 0];
+
+          state.linear.push([
+            last[0] + 1,
+            last[1]
+          ]);
+
+          renderLinearTable();
+          renderLinear();
+        }
+      );
+
+    $('#linear-file')
+      .addEventListener(
         'change',
-        renderLinear
-      );
-    });
-
-    $('#linear-apply').addEventListener('click', () => {
-      const parsed =
-        parseTableText(
-          $('#linear-paste').value
-        );
-
-      const pairs =
-        parsed.rows
-          .map(
-            row => [
-              row[0],
-              row[1]
-            ]
+        event =>
+          handleFile(
+            event.target.files[0],
+            'linear'
           )
-          .filter(
-            pair =>
-              pair.every(
-                Number.isFinite
+      );
+
+    $('#linear-use-columns')
+      .addEventListener(
+        'click',
+        () => {
+          const xcol =
+            Number(
+              $('#linear-x-column').value
+            );
+
+          const ycol =
+            Number(
+              $('#linear-y-column').value
+            );
+
+          if (
+            xcol === ycol
+          ) {
+            return toast(
+              'Bitte zwei verschiedene Spalten wählen.'
+            );
+          }
+
+          const pairs =
+            state.linearImport.rows
+              .map(
+                row => [
+                  row[xcol],
+                  row[ycol]
+                ]
               )
+              .filter(
+                pair =>
+                  pair.every(
+                    Number.isFinite
+                  )
+              );
+
+          if (!pairs.length) {
+            return toast(
+              'Keine vollständigen Datenpaare gefunden.'
+            );
+          }
+
+          state.linear =
+            pairs;
+
+          state.linearExcluded.clear();
+
+          applyMetadataFromHeader(
+            state.linearImport.headers[xcol],
+            'x'
           );
 
-      if (!pairs.length) {
-        return toast(
-          'Keine Datenpaare erkannt.'
-        );
-      }
-
-      state.linear = pairs;
-      state.linearExcluded.clear();
-
-      renderLinearTable();
-      renderLinear();
-    });
-
-    $('#linear-add-row').addEventListener('click', () => {
-      const last =
-        state.linear.at(-1) ||
-        [0, 0];
-
-      state.linear.push([
-        last[0] + 1,
-        last[1]
-      ]);
-
-      renderLinearTable();
-      renderLinear();
-    });
-
-    $('#linear-file').addEventListener(
-      'change',
-      event =>
-        handleFile(
-          event.target.files[0],
-          'linear'
-        )
-    );
-
-    $('#linear-use-columns').addEventListener('click', () => {
-      const xcol =
-        Number(
-          $('#linear-x-column').value
-        );
-
-      const ycol =
-        Number(
-          $('#linear-y-column').value
-        );
-
-      if (xcol === ycol) {
-        return toast(
-          'Bitte zwei verschiedene Spalten wählen.'
-        );
-      }
-
-      const pairs =
-        state.linearImport.rows
-          .map(
-            row => [
-              row[xcol],
-              row[ycol]
-            ]
-          )
-          .filter(
-            pair =>
-              pair.every(
-                Number.isFinite
-              )
+          applyMetadataFromHeader(
+            state.linearImport.headers[ycol],
+            'y'
           );
 
-      if (!pairs.length) {
-        return toast(
-          'Keine vollständigen Datenpaare gefunden.'
-        );
-      }
+          $('#linear-import-map')
+            .hidden = true;
 
-      state.linear = pairs;
-      state.linearExcluded.clear();
-
-      applyMetadataFromHeader(
-        state.linearImport.headers[xcol],
-        'x'
+          renderLinearTable();
+          renderLinear();
+        }
       );
 
-      applyMetadataFromHeader(
-        state.linearImport.headers[ycol],
-        'y'
+    $('#linear-example-button')
+      .addEventListener(
+        'click',
+        () =>
+          openExamples(
+            'linear'
+          )
       );
 
-      $('#linear-import-map').hidden = true;
+    $('#linear-png')
+      .addEventListener(
+        'click',
+        () =>
+          exportSvgPng(
+            $('#linear-chart'),
+            'linearer-zusammenhang.png'
+          )
+      );
 
-      renderLinearTable();
-      renderLinear();
-    });
+    $('#linear-csv')
+      .addEventListener(
+        'click',
+        linearCsv
+      );
 
-    $('#linear-example-button').addEventListener(
-      'click',
-      () =>
-        openExamples('linear')
-    );
-
-    $('#linear-png').addEventListener(
-      'click',
-      () =>
-        exportSvgPng(
-          $('#linear-chart'),
-          'linearer-zusammenhang.png'
-        )
-    );
-
-    $('#linear-csv').addEventListener(
-      'click',
-      linearCsv
-    );
-
-    $('#random-generate').addEventListener(
-      'click',
-      event => {
-        event.preventDefault();
-        generateRandom();
-      }
-    );
+    $('#random-generate')
+      .addEventListener(
+        'click',
+        event => {
+          event.preventDefault();
+          generateRandom();
+        }
+      );
   }
 
   function registerWebMcp() {
     const context =
       document.modelContext;
 
-    if (!context?.registerTool) {
+    if (
+      !context?.registerTool
+    ) {
       return;
     }
 
     const tools = [
       {
-        name: 'set_series_data',
+        name:
+          'set_series_data',
 
-        title: 'Messreihe setzen',
+        title:
+          'Messreihe setzen',
 
         description:
           'Setzt die sichtbare Messreihe und ihre frei wählbaren Größenangaben.',
@@ -3838,12 +5284,15 @@
             'values'
           ],
 
-          additionalProperties: false
+          additionalProperties:
+            false
         },
 
         execute(input) {
           if (
-            !Array.isArray(input.values) ||
+            !Array.isArray(
+              input.values
+            ) ||
             !input.values.every(
               Number.isFinite
             )
@@ -3853,19 +5302,26 @@
             );
           }
 
-          state.series = input.values;
+          state.series =
+            input.values;
 
-          if (input.name != null) {
+          if (
+            input.name != null
+          ) {
             $('#series-name').value =
               input.name;
           }
 
-          if (input.symbol != null) {
+          if (
+            input.symbol != null
+          ) {
             $('#series-symbol').value =
               input.symbol;
           }
 
-          if (input.unit != null) {
+          if (
+            input.unit != null
+          ) {
             $('#series-unit').value =
               input.unit;
           }
@@ -3874,16 +5330,22 @@
           renderSeries();
 
           return {
-            count: state.series.length,
-            result: $('#series-result').textContent
+            count:
+              state.series.length,
+
+            result:
+              $('#series-result')
+                .textContent
           };
         }
       },
 
       {
-        name: 'set_linear_data',
+        name:
+          'set_linear_data',
 
-        title: 'Lineare Messdaten setzen',
+        title:
+          'Lineare Messdaten setzen',
 
         description:
           'Setzt die sichtbaren x-/y-Datenpaare und die konstanten Unsicherheiten.',
@@ -3924,12 +5386,15 @@
             'points'
           ],
 
-          additionalProperties: false
+          additionalProperties:
+            false
         },
 
         execute(input) {
           if (
-            !Array.isArray(input.points) ||
+            !Array.isArray(
+              input.points
+            ) ||
             !input.points.every(
               p =>
                 Array.isArray(p) &&
@@ -3944,7 +5409,9 @@
             );
           }
 
-          state.linear = input.points;
+          state.linear =
+            input.points;
+
           state.linearExcluded.clear();
 
           if (
@@ -3973,34 +5440,52 @@
           renderLinear();
 
           return {
-            count: state.linear.length,
-            bounds: state.currentLineResult
+            count:
+              state.linear.length,
+
+            bounds:
+              state.currentLineResult
           };
         }
       }
     ];
 
-    tools.forEach(tool => {
-      try {
-        Promise.resolve(
-          context.registerTool({
-            ...tool,
+    tools.forEach(
+      tool => {
+        try {
+          Promise.resolve(
+            context.registerTool({
+              ...tool,
 
-            annotations: {
-              readOnlyHint: false,
-              untrustedContentHint: false
-            }
-          })
-        ).catch(() => {});
-      } catch (_) {}
-    });
+              annotations: {
+                readOnlyHint:
+                  false,
+
+                untrustedContentHint:
+                  false
+              }
+            })
+          ).catch(
+            () => {}
+          );
+        } catch (_) {}
+      }
+    );
   }
 
   bindEvents();
 
-  setSeriesExample('pendulum');
-  setCompareExample('overlap');
-  setLinearExample('ohm');
+  setSeriesExample(
+    'pendulum'
+  );
+
+  setCompareExample(
+    'overlap'
+  );
+
+  setLinearExample(
+    'ohm'
+  );
 
   routeFromHash();
 
