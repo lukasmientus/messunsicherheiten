@@ -20,37 +20,110 @@
   };
 
   const help = {
-    max: ['Maximalabstand', 'Der größte Abstand eines Messwerts vom Mittelwert wird als Unsicherheit verwendet. Das Verfahren ist leicht zugänglich, reagiert aber stark auf einzelne Ausreißer.'],
-    extreme: ['Extremwerte ausschließen', 'Der kleinste und der größte Messwert oder selbst markierte Werte werden ausgeschlossen. Aus den verbleibenden Messwerten wird der Mittelwert neu berechnet. Die Unsicherheit entspricht anschließend dem größten Abstand eines verbleibenden Messwerts von diesem Mittelwert.'],
-    middle: ['Mittlerer Anteil', 'Extremwertpaare werden schrittweise entfernt, solange mindestens der gewählte Anteil der Messwerte übrig bleibt. Aus den verbleibenden Messwerten wird der Mittelwert neu berechnet. Die Unsicherheit entspricht dem größten Abstand eines verbleibenden Messwerts von diesem Mittelwert.'],
-    mad: ['Mittlere absolute Abweichung', 'Für jeden Messwert wird der absolute Abstand vom Mittelwert bestimmt. Der Mittelwert dieser Abstände ist die mittlere absolute Abweichung (MAD).'],
-    sd: ['Standardabweichung', 'Die quadrierten Abstände vom Mittelwert werden gemittelt und daraus die Wurzel gezogen. Hier wird durch N und nicht durch N−1 geteilt.'],
-    known: ['Bekannte Unsicherheit', 'Eine bereits bekannte Unsicherheit, zum Beispiel eine Ableseunsicherheit, wird direkt verwendet. Sie gilt als gleicher Betrag nach oben und unten.'],
-    theory: ['Theorie- und Grenzgeraden', 'Die Theoriegerade folgt y = a·x + b. Die Grenzgeraden besitzen die kleinste bzw. größte endliche Steigung, mit der noch alle Unsicherheitsrechtecke geschnitten werden können. Von den beiden geometrischen Winkelhalbierenden wird diejenige verwendet, die alle berücksichtigten Unsicherheitsrechtecke schneidet.']
+    max: [
+      'Maximalabstand',
+      'Der größte Abstand eines Messwerts vom Mittelwert wird als Unsicherheit verwendet. Das Verfahren ist leicht zugänglich, reagiert aber stark auf einzelne Ausreißer.'
+    ],
+
+    extreme: [
+      'Extremwerte ausschließen',
+      'Der Mittelwert wird aus der vollständigen Messreihe bestimmt und bleibt als Bestwert erhalten. Für die Berechnung der Unsicherheit werden der kleinste und der größte Messwert oder selbst markierte Werte ausgeschlossen. Die Unsicherheit ist der größte Abstand eines verbleibenden Messwerts vom ursprünglichen Mittelwert.'
+    ],
+
+    middle: [
+      'Mittlerer Anteil',
+      'Der Mittelwert wird aus der vollständigen Messreihe bestimmt und bleibt als Bestwert erhalten. Extremwertpaare werden schrittweise entfernt, bis mindestens der gewählte Anteil der Messwerte übrig bleibt. Die Unsicherheit ist der größte Abstand eines verbleibenden Messwerts vom ursprünglichen Mittelwert.'
+    ],
+
+    mad: [
+      'Mittlere absolute Abweichung',
+      'Für jeden Messwert wird der absolute Abstand vom Mittelwert bestimmt. Der Mittelwert dieser Abstände ist die mittlere absolute Abweichung (MAD).'
+    ],
+
+    sd: [
+      'Standardabweichung',
+      'Die quadrierten Abstände der Messwerte vom Mittelwert werden summiert. Für die Standardabweichung wird die Summe durch N−1 dividiert und anschließend die Quadratwurzel gezogen.'
+    ],
+
+    known: [
+      'Bekannte Unsicherheit',
+      'Eine bereits bekannte Unsicherheit, zum Beispiel eine Ableseunsicherheit, wird direkt verwendet. Sie gilt als gleicher Betrag nach oben und unten.'
+    ],
+
+    theory: [
+      'Theorie- und Grenzgeraden',
+      'Die Theoriegerade folgt y = a·x + b. Die Grenzgeraden besitzen die kleinste bzw. größte endliche Steigung, mit der noch alle Unsicherheitsrechtecke geschnitten werden können. Von den beiden geometrischen Winkelhalbierenden wird diejenige verwendet, die alle berücksichtigten Unsicherheitsrechtecke schneidet.'
+    ]
   };
 
   const seriesExamples = [
-    { id: 'pendulum', title: 'Pendelmessung', text: 'Acht Messungen der Periodendauer; Vergleich mit den veröffentlichten Beispielwerten.' },
-    { id: 'outlier', title: 'Messreihe mit Ausreißer', text: 'Macht die unterschiedliche Empfindlichkeit der Verfahren sichtbar.' },
-    { id: 'length', title: 'Längenmessung', text: 'Zehn eng streuende Messwerte in Zentimetern.' },
-    { id: 'random', title: 'Freie Zufallsdaten', text: 'Anzahl, Mittelwert und Streuung selbst festlegen.' }
+    {
+      id: 'pendulum',
+      title: 'Pendelmessung',
+      text: 'Acht Messungen der Periodendauer; Vergleich mit den veröffentlichten Beispielwerten.'
+    },
+    {
+      id: 'outlier',
+      title: 'Messreihe mit Ausreißer',
+      text: 'Macht die unterschiedliche Empfindlichkeit der Verfahren sichtbar.'
+    },
+    {
+      id: 'length',
+      title: 'Längenmessung',
+      text: 'Zehn eng streuende Messwerte in Zentimetern.'
+    },
+    {
+      id: 'random',
+      title: 'Freie Zufallsdaten',
+      text: 'Anzahl, Mittelwert und Streuung selbst festlegen.'
+    }
   ];
 
   const linearExamples = [
-    { id: 'ohm', title: 'Ohmsches Gesetz', text: 'Spannung U (in V) und Stromstärke I (in mA).' },
-    { id: 'hooke', title: 'Hooksches Gesetz', text: 'Kraft F (in N) und Dehnung s (in cm).' },
-    { id: 'motion', title: 'Gleichförmige Bewegung', text: 'Zeit t (in s) und Strecke s (in m).' },
-    { id: 'random', title: 'Freie Zufallsdaten', text: 'Steigung, Achsenabschnitt, Streuung und Unsicherheiten festlegen.' }
+    {
+      id: 'ohm',
+      title: 'Ohmsches Gesetz',
+      text: 'Spannung U (in V) und Stromstärke I (in mA).'
+    },
+    {
+      id: 'hooke',
+      title: 'Hooksches Gesetz',
+      text: 'Kraft F (in N) und Dehnung s (in cm).'
+    },
+    {
+      id: 'motion',
+      title: 'Gleichförmige Bewegung',
+      text: 'Zeit t (in s) und Strecke s (in m).'
+    },
+    {
+      id: 'random',
+      title: 'Freie Zufallsdaten',
+      text: 'Steigung, Achsenabschnitt, Streuung und Unsicherheiten festlegen.'
+    }
   ];
 
   const compareExamples = [
-    { id: 'overlap', title: 'Überlappende Intervalle', text: 'Zwei Periodendauern mit teilweise gemeinsamen Unsicherheitsbereichen.' },
-    { id: 'separate', title: 'Getrennte Intervalle', text: 'Zwei Längenmessungen ohne Überlappung der dargestellten Bereiche.' },
-    { id: 'precision', title: 'Gleicher Bestwert, andere Präzision', text: 'Gleicher Bestwert mit unterschiedlich großen Unsicherheiten.' }
+    {
+      id: 'overlap',
+      title: 'Überlappende Intervalle',
+      text: 'Zwei Periodendauern mit teilweise gemeinsamen Unsicherheitsbereichen.'
+    },
+    {
+      id: 'separate',
+      title: 'Getrennte Intervalle',
+      text: 'Zwei Längenmessungen ohne Überlappung der dargestellten Bereiche.'
+    },
+    {
+      id: 'precision',
+      title: 'Gleicher Bestwert, andere Präzision',
+      text: 'Gleicher Bestwert mit unterschiedlich großen Unsicherheiten.'
+    }
   ];
 
   function parseNumber(value) {
-    if (typeof value === 'number') return Number.isFinite(value) ? value : NaN;
+    if (typeof value === 'number') {
+      return Number.isFinite(value) ? value : NaN;
+    }
 
     let s = String(value ?? '')
       .trim()
@@ -91,16 +164,16 @@
     }).format(value);
   }
 
-  function roundMeasurement(mean, uncertainty) {
+  function roundMeasurement(meanValue, uncertainty) {
     const u = Math.abs(uncertainty);
 
-    if (!Number.isFinite(u) || !Number.isFinite(mean)) {
+    if (!Number.isFinite(u) || !Number.isFinite(meanValue)) {
       return null;
     }
 
     if (u === 0) {
       return {
-        mean,
+        mean: meanValue,
         uncertainty: 0,
         decimals: 4
       };
@@ -113,7 +186,7 @@
     const step = 10 ** stepExponent;
 
     return {
-      mean: Math.round((mean + Number.EPSILON) / step) * step,
+      mean: Math.round((meanValue + Number.EPSILON) / step) * step,
       uncertainty: Math.round((u + Number.EPSILON) / step) * step,
       decimals: Math.max(0, -stepExponent)
     };
@@ -416,7 +489,11 @@
       return null;
     }
 
-    let center =
+    /*
+     * Der Bestwert ist für alle Verfahren der
+     * Mittelwert der vollständigen Messreihe.
+     */
+    const center =
       mean(values);
 
     let used =
@@ -426,6 +503,13 @@
 
     let uncertainty = 0;
 
+    /*
+     * EXTREMWERTE AUSSCHLIESSEN
+     *
+     * Die Extremwerte werden nur bei der
+     * Unsicherheitsberechnung ausgeschlossen.
+     * Der ursprüngliche Mittelwert bleibt erhalten.
+     */
     if (method === 'extreme') {
       const manual =
         state.extremeMode === 'manual';
@@ -454,35 +538,35 @@
       }
 
       if (used.length) {
-        const usedValues =
-          used.map(
-            index =>
-              values[index]
-          );
-
-        center =
-          mean(usedValues);
-
         uncertainty =
           Math.max(
-            ...usedValues.map(
-              value =>
+            ...used.map(
+              index =>
                 Math.abs(
-                  value - center
+                  values[index] -
+                  center
                 )
             )
           );
       } else {
-        center = NaN;
         uncertainty = NaN;
       }
-    } else if (method === 'middle') {
+    }
+
+    /*
+     * MITTLERER ANTEIL / MITTLERE 50 %
+     *
+     * Extremwertpaare werden entfernt.
+     * Der Mittelwert der vollständigen Messreihe
+     * bleibt aber als Bestwert bestehen.
+     */
+    else if (method === 'middle') {
       const fraction =
         Number(
           $('#middle-percent').value
         ) / 100;
 
-      used =
+      let sorted =
         values
           .map(
             (value, index) => ({
@@ -496,83 +580,109 @@
           );
 
       while (
-        used.length > 2 &&
-        used.length - 2 >=
+        sorted.length > 2 &&
+        sorted.length - 2 >=
           values.length *
           fraction -
           1e-10
       ) {
-        used =
-          used.slice(1, -1);
+        sorted =
+          sorted.slice(
+            1,
+            -1
+          );
       }
 
       used =
-        used.map(
+        sorted.map(
           item => item.index
         );
 
       if (used.length) {
-        const usedValues =
-          used.map(
-            index =>
-              values[index]
-          );
-
-        center =
-          mean(usedValues);
-
         uncertainty =
           Math.max(
-            ...usedValues.map(
-              value =>
+            ...used.map(
+              index =>
                 Math.abs(
-                  value - center
+                  values[index] -
+                  center
                 )
             )
           );
       } else {
-        center = NaN;
         uncertainty = NaN;
       }
-    } else if (method === 'mad') {
+    }
+
+    /*
+     * MITTLERE ABSOLUTE ABWEICHUNG
+     */
+    else if (method === 'mad') {
       uncertainty =
         values.reduce(
           (sum, value) =>
             sum +
             Math.abs(
-              value - center
+              value -
+              center
             ),
           0
         ) /
         values.length;
-    } else if (method === 'sd') {
-      uncertainty =
-        Math.sqrt(
-          values.reduce(
-            (sum, value) =>
-              sum +
-              (
-                value -
-                center
-              ) ** 2,
-            0
-          ) /
-          values.length
-        );
-    } else if (method === 'known') {
+    }
+
+    /*
+     * STANDARDABWEICHUNG
+     *
+     * Wissenschaftliche Originalpublikation:
+     * Division durch N - 1.
+     */
+    else if (method === 'sd') {
+      if (values.length < 2) {
+        uncertainty = NaN;
+      } else {
+        uncertainty =
+          Math.sqrt(
+            values.reduce(
+              (sum, value) =>
+                sum +
+                (
+                  value -
+                  center
+                ) ** 2,
+              0
+            ) /
+            (
+              values.length -
+              1
+            )
+          );
+      }
+    }
+
+    /*
+     * BEKANNTE UNSICHERHEIT
+     */
+    else if (method === 'known') {
       uncertainty =
         Math.abs(
           parseNumber(
             $('#known-uncertainty').value
           )
         );
-    } else {
+    }
+
+    /*
+     * MAXIMALABSTAND
+     */
+    else {
       uncertainty =
         Math.max(
           ...values.map(
             value =>
               Math.abs(
-                value - center
+                value -
+                center
               )
           )
         );
